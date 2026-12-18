@@ -1,0 +1,82 @@
+---
+// An Explorer-style window (ref-01): title bar, menu bar, toolbar with address, task pane, content, status bar.
+// Positions are defaults for desktop widths; under 700px every window is maximised (global.css).
+import Icon from "./Icon.astro";
+import type { IconName } from "../data/profile";
+import { profile } from "../data/profile";
+
+interface Props {
+  id: string;
+  title: string;
+  taskbarLabel?: string;
+  icon: IconName;
+  section: string; // last part of the address path
+  status: string;
+  menus?: string[];
+  showGo?: boolean;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  open?: boolean;
+}
+const {
+  id, title, taskbarLabel = title, icon, section, status,
+  menus = ["File", "Edit", "View", "Help"], showGo = false, x, y, w, h, open = false,
+} = Astro.props;
+const titleId = `win-${id}-title`;
+const hasPane = Astro.slots.has("pane");
+---
+
+<section
+  id={`win-${id}`}
+  class:list={["xp-window", { hidden: !open, active: open }]}
+  data-window={id}
+  data-label={taskbarLabel}
+  role="dialog"
+  aria-labelledby={titleId}
+  style={`--x:${x}px;--y:${y}px;--w:${w}px;--h:${h}px`}
+>
+  <header class="win-titlebar" data-drag>
+    <Icon name={icon} size={16} class="win-title-icon" />
+    <h2 class="win-title" id={titleId}>{title}</h2>
+    <div class="win-controls">
+      <button type="button" class="win-btn win-min" data-action="minimize" aria-label={`Minimize ${taskbarLabel}`}>
+        <span aria-hidden="true" class="glyph-min"></span>
+      </button>
+      <button type="button" class="win-btn win-max" data-action="maximize" aria-label={`Maximize ${taskbarLabel}`}>
+        <span aria-hidden="true" class="glyph-max"></span>
+      </button>
+      <button type="button" class="win-btn win-close" data-action="close" aria-label={`Close ${taskbarLabel}`}>
+        <span aria-hidden="true" class="glyph-close"></span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="win-menubar" aria-label={`${taskbarLabel} menu`}>
+    {menus.map((m) => <span class="menu-item">{m}</span>)}
+  </nav>
+
+  <div class="win-toolbar">
+    <span class="tool tool-disabled"><Icon name="back" size={26} /> <span class="tool-text">Back</span></span>
+    <span class="tool tool-disabled"><Icon name="forward" size={26} /> <span class="tool-text">Forward</span></span>
+    <span class="tool tool-disabled tool-up"><Icon name="up" size={26} /> <span class="tool-text">Up</span></span>
+    <div class="address">
+      <span class="address-label">Address</span>
+      <span class="address-field">
+        {showGo && <Icon name="folder" size={16} />}
+        {`C:\\Users\\${profile.userFolder}\\${section}`}
+      </span>
+    </div>
+    {showGo && <span class="tool tool-go"><Icon name="go" size={20} /> <span class="tool-text">Go</span></span>}
+  </div>
+
+  <div class:list={["win-body", { "no-pane": !hasPane }]}>
+    {hasPane && <aside class="task-pane"><slot name="pane" /></aside>}
+    <div class="win-content" tabindex="0">
+      <slot />
+    </div>
+  </div>
+
+  <footer class="win-statusbar"><span data-status>{status}</span><span class="grip" aria-hidden="true"></span></footer>
+</section>
