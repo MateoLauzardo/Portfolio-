@@ -1,0 +1,45 @@
+---
+import "../styles/global.css";
+import ThemeToggle from "../components/ThemeToggle.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+}
+const { title, description = "Portfolio" } = Astro.props;
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>{title}</title>
+    <script is:inline>
+      // Set the theme before first paint so there is no flash.
+      // localStorage key "theme" ("light" | "dark"); tooling/shoot.mjs relies on it.
+      (() => {
+        const saved = localStorage.getItem("theme");
+        const theme = saved ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
+  </head>
+  <body>
+    <header class="container site-header">
+      <ThemeToggle />
+    </header>
+    <main>
+      <slot />
+    </main>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    justify-content: flex-end;
+    padding-block: var(--space-3);
+  }
+</style>

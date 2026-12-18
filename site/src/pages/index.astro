@@ -1,0 +1,35 @@
+---
+import Base from "../layouts/Base.astro";
+// Placeholder home page. The real design comes from docs/design-brief.md once references are in.
+---
+
+<Base title="Portfolio">
+  <section class="container hero">
+    <p class="eyebrow">Portfolio</p>
+    <h1>Design coming soon.</h1>
+    <p class="lede">This page is a placeholder until the design brief is approved.</p>
+  </section>
+</Base>
+
+<style>
+  .hero { padding-block: var(--space-7); }
+  .eyebrow {
+    margin: 0 0 var(--space-3);
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: var(--text-2xl);
+    line-height: 1.05;
+  }
+  .lede {
+    max-width: 40ch;
+    margin-top: var(--space-4);
+    color: var(--color-text-muted);
+    font-size: var(--text-lg);
+  }
+</style>

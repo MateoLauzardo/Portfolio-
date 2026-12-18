@@ -1,0 +1,20 @@
+# dependencies and builds
+node_modules/
+site/dist/
+site/.astro/
+
+# agent working copies and screenshots (never committed)
+.worktrees/
+.screenshots/
+references/captures/
+
+# local and secret
+.env
+.env.*
+.claude/settings.local.json
+_original-backup/
+STOP
+
+# OS
+.DS_Store
+Thumbs.db
