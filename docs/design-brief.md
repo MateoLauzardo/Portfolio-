@@ -8,15 +8,15 @@ owner approves it in `specs/decisions.md`.
 ## Direction in one paragraph
 A faithful early-2000s desktop OS experience, as in ref-01: a login screen, then a desktop where every
 portfolio section is an Explorer-style window you can open, drag, minimise, maximise and close, with a
-taskbar and Start menu. Same structure, palette, type and interactions as ref-01; our own code, our own
-icons and a CSS-drawn wallpaper; no Microsoft logos or artwork (notes.md, "Not to copy").
+taskbar and Start menu. Same structure, palette, type, interactions and original XP artwork as ref-01 (Bliss wallpaper,
+Windows logo and flag, start button, system icons: references/xp-assets/, owner decision 2026-12-18);
+our own code. ref-01's personal files (photo, hobbies, résumé preview) are never used.
 
 ## Pages and sections
 One page (`/`); each section is a window, reachable by hash (`/#projects`) like ref-01.
-- **Login** (ref-01 live-1): our own wordmark instead of the OS logo ("Mateo Lauzardo" + "portfolio" in
-  the XP-style logotype colours); user tile with avatar, name, "Software Engineer • FIU". Bottom bar:
+- **Login** (ref-01 live-1): the Windows XP logo (xp-assets/startup.png) left of the divider; user tile with avatar, name, "Software Engineer • FIU". Bottom bar:
   "Turn off computer" (Tentative: shows a friendly "It is now safe to close this tab" screen) and help text.
-- **Desktop** (live-2): drawn sky and hill; icons About, Projects, Experience, Skills, Contact, Resume,
+- **Desktop** (live-2): Bliss wallpaper (xp-assets/bliss.jpg); icons About, Projects, Experience, Skills, Contact, Resume,
   GitHub, LinkedIn. **Hobbies left out**: the résumé has no hobbies (inbox).
 - **About** window open on arrival (live-2): avatar, name, italic subtitle, 2 paragraphs built only from
   résumé facts, 3 buttons, "Current information" group (Education, Role, Certification).
@@ -42,7 +42,7 @@ content panes dark grey with light text; window chrome stays XP blue (Tentative)
 
 ## Imagery
 No photo yet: avatar is an initials tile ("ML") in the XP user-picture frame (inbox).
-Icons: our own simple SVGs in the XP palette (monitor, folder, briefcase, gear, envelope, document, drive, people).
+Icons: the original XP icons in references/xp-assets/ (see its README for which icon goes where).
 
 ## Motion
 Login → desktop fade (ref-01), Start menu slide-up, windows open with a short scale-in.
@@ -54,4 +54,4 @@ All off under prefers-reduced-motion.
 - Location: the résumé has no home location; About shows FIU / Miami, FL only where the résumé says Miami (Tentative).
 
 ## Not doing
-Microsoft logos, flag, wallpaper photo or icon artwork; ref-01's text, photo or code; Hobbies (no content yet).
+ref-01's text, photo, personal images or code; Hobbies (no content yet; owner will send).
