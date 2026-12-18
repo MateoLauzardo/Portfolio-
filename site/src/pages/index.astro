@@ -61,8 +61,8 @@ const startLeft = [
   </div>
 
   <div class="shutdown hidden" id="shutdown" role="region" aria-label="Turned off">
-    <p>It is now safe to close this tab.</p>
-    <p><button type="button" class="xp-button primary" data-action="power-on">Turn on</button></p>
+    <p data-shutdown-msg>It is now safe to close this tab.</p>
+    <p data-shutdown-actions><button type="button" class="xp-button primary" data-action="power-on">Turn on</button></p>
   </div>
 
   <main class="desktop" id="desktop">
@@ -269,7 +269,7 @@ const startLeft = [
 
     <!-- Hobbies — My Pictures (ref-01 hobbies): thumbnails, then a photo view with Previous / Next -->
     <Window id="hobbies" title="Hobbies — My Pictures" taskbarLabel="Hobbies" icon="paint"
-      section="My Pictures\Hobbies" nav status={`${hobbies.length} pictures`} x={150} y={60} w={980} h={640}>
+      section="My Pictures\Hobbies" nav status={`${hobbies.length} pictures`} x={150} y={40} w={980} h={720}>
       <Fragment slot="pane">
         <div class="pane-box">
           <h3>File and Folder Tasks</h3>
@@ -396,12 +396,9 @@ const startLeft = [
         </div>
         <label class="run-field">
           <span>Open:</span>
-          <input type="text" id="run-input" list="run-options" autocomplete="off" spellcheck="false"
+          <input type="text" id="run-input" autocomplete="off" spellcheck="false"
             placeholder="about, projects, hobbies, resume…" />
         </label>
-        <datalist id="run-options">
-          {["about", "projects", "experience", "skills", "contact", "hobbies", "resume", "github", "linkedin"].map((o) => <option value={o} />)}
-        </datalist>
         <p class="run-error" id="run-error" role="alert"></p>
         <div class="run-actions">
           <button type="submit" class="xp-button">OK</button>

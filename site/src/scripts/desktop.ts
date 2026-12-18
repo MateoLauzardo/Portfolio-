@@ -136,7 +136,11 @@ function logIn(initial: string | undefined, keyboard: boolean) {
   setTimeout(() => login.classList.add("hidden"), 400);
   sessionStorage.setItem("loggedIn", "1");
   setDesktopInert(false);
-  playSound("startup"); // the login click is the user gesture browsers need for audio
+  // The login click is the user gesture browsers need for audio. Skip it if the chime just played on power-on.
+  const chime = sounds.startup;
+  const chimePlaying = !!chime && !chime.paused && !chime.ended;
+  if (!startupPlayed && !chimePlaying) playSound("startup");
+  startupPlayed = false;
   openWindow(initial && win(initial) ? initial : "about", keyboard);
 }
 function logOff() {
@@ -312,16 +316,28 @@ function turnOff() {
   playSound("shutdown");
   shutDown();
 }
+// Turning back on (Turn on button, end of Restart): back to the login screen with the XP startup chime,
+// without reloading the page, so the click still counts as the gesture browsers need for audio.
+let startupPlayed = false;
+function powerOn() {
+  const s = $("#shutdown")!;
+  s.classList.add("hidden");
+  $("[data-shutdown-msg]", s)!.textContent = "It is now safe to close this tab.";
+  $("[data-shutdown-actions]", s)!.hidden = false;
+  $("#login")!.toggleAttribute("inert", false);
+  logOff();
+  startupPlayed = !!playSound("startup");
+}
 function restart() {
   closeDialogs(false);
   const a = playSound("shutdown");
-  sessionStorage.removeItem("loggedIn");
-  $("#shutdown")!.classList.remove("hidden");
-  $("#shutdown")!.querySelector("p")!.textContent = "Windows is restarting…";
-  $<HTMLElement>("[data-action='power-on']")?.parentElement?.setAttribute("hidden", "");
-  const reload = () => location.reload();
-  if (a) a.addEventListener("ended", reload, { once: true });
-  setTimeout(reload, a ? 4000 : 800);
+  shutDown();
+  $("[data-shutdown-msg]")!.textContent = "Windows is restarting…";
+  $("[data-shutdown-actions]")!.hidden = true;
+  let done = false;
+  const boot = () => { if (!done) { done = true; powerOn(); } };
+  if (a) a.addEventListener("ended", boot, { once: true });
+  setTimeout(boot, a ? 4500 : 800);
 }
 
 // Run: window names and a few aliases, like ref-01.
@@ -438,6 +454,12 @@ export function initDesktop() {
     // Until login, the desktop isn't reachable by keyboard or screen reader.
     setDesktopInert(true);
     $("#login-user")?.focus();
+    // "Turning on": try the XP startup chime now. Most browsers block audio until the first click;
+    // then it plays on the login click instead (logIn), never twice.
+    if (!muted()) {
+      const a = (sounds.startup ??= new Audio("/xp/sounds/xp-startup.mp3"));
+      a.play().then(() => { startupPlayed = true; }, () => {});
+    }
   }
 
   document.addEventListener("click", (e) => {
@@ -472,8 +494,8 @@ export function initDesktop() {
     if (el.dataset.exploreOpen) exploreOpen(explorerWin(el), el.dataset.exploreOpen, e.detail === 0);
     if (el.dataset.nav) {
       const w = explorerWin(el);
-      const kb = e.detail === 0;
-      if (el.dataset.nav === "back" || el.dataset.nav === "up") exploreClose(w, kb);
+      // Back / Up disable themselves once closed, so focus always moves to the item (T3 review note 1).
+      if (el.dataset.nav === "back" || el.dataset.nav === "up") exploreClose(w, true);
       if (el.dataset.nav === "prev") exploreStep(w, -1, false);
       if (el.dataset.nav === "next") exploreStep(w, 1, false);
     }
@@ -509,7 +531,7 @@ export function initDesktop() {
     if (action === "turnoff") turnOff();
     if (action === "restart") restart();
     if (action === "mute") toggleMute();
-    if (action === "power-on") location.reload();
+    if (action === "power-on") powerOn();
   });
 
   document.addEventListener("dblclick", (e) => {

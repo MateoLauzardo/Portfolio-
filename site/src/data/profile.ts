@@ -153,8 +153,8 @@ export const skills: { group: string; items: string[] }[] = [
 
 export const certification = "AWS Solutions Architect – Associate (In Progress)";
 
-// Hobbies (My Pictures window). Photos and titles from the owner (references/owner/hobbies/).
-// Captions and descriptions weren't given yet (hobbies.txt was empty): visible placeholders, listed in the inbox.
+// Hobbies (My Pictures window). Photos, titles and text from the owner (references/owner/hobbies/; text given
+// in chat 2026-12-18).
 export interface Hobby {
   id: string;
   title: string;
@@ -166,24 +166,37 @@ export interface Hobby {
 }
 export const hobbies: Hobby[] = [
   {
-    id: "film", title: "Film", caption: "[Favourite films]", text: "[A sentence about film]",
+    id: "film", title: "Film", caption: "Favourite movie: Whiplash", text: "My favourite movie is Whiplash.",
     src: "/me/film.jpg", thumb: "/me/film-thumb.jpg",
     alt: "Movie still: a man and a woman in a yellow dress on a bench above city lights at dusk",
   },
   {
-    id: "music", title: "Music", caption: "[What you play or listen to]", text: "[A sentence about music]",
+    id: "music", title: "Music", caption: "Guitar and violin", text: "I play guitar and violin.",
     src: "/me/music.jpg", thumb: "/me/music-thumb.jpg",
     alt: "A jazz band playing saxophone, trumpet and drums in a small, warmly lit venue",
   },
   {
-    id: "rock-climbing", title: "Rock climbing", caption: "[Where you climb]", text: "[A sentence about climbing]",
+    id: "rock-climbing", title: "Rock climbing", caption: "Climbing events",
+    text: "I've taken part in professional rock climbing events.",
     src: "/me/rockclimb.jpg", thumb: "/me/rockclimb-thumb.jpg",
     alt: "A climber bouldering on an indoor wall with colourful holds at Velocity Miami",
   },
   {
-    id: "hiking", title: "Hiking", caption: "[Favourite trails]", text: "[A sentence about hiking]",
+    id: "hiking", title: "Hiking", caption: "My hiking crew", text: "My hiking crew.",
     src: "/me/hiking.jpg", thumb: "/me/hiking-thumb.jpg",
     alt: "Two friends standing on a large tree stump in a park under oak trees",
+  },
+  {
+    id: "gaming", title: "Gaming", caption: "Dark Souls, World of Warcraft, Minecraft",
+    text: "I play Dark Souls, World of Warcraft and Minecraft.",
+    src: "/me/darksouls.jpg", thumb: "/me/darksouls-thumb.jpg",
+    alt: "Dark Souls III cover art: an armoured knight with a sword against a burning yellow sky",
+  },
+  {
+    id: "manga", title: "Manga", caption: "One Piece, The Climber, Black Clover",
+    text: "I read One Piece, The Climber and Black Clover.",
+    src: "/me/onepiece.jpg", thumb: "/me/onepiece-thumb.jpg",
+    alt: "One Piece manga volume cover with Luffy and his crew celebrating",
   },
 ];
 
