@@ -11,7 +11,7 @@ export const profile = {
   // Shown in About. Each sentence restates résumé facts only.
   bio: [
     "I'm studying Computer Science at Florida International University and working as a Software Engineer at Dakota Matting.",
-    "I build AI-powered tools with Python, FastAPI and Claude. My estimating tool cut estimate creation from hours to 60 seconds across 100+ estimates a day. I also mentor: 1,000+ students as a CodePath Tech Fellow.",
+    "I built an AI-powered estimating tool with Python, FastAPI and Claude that cut estimate creation from hours to 60 seconds across 100+ estimates a day. As a CodePath Tech Fellow, I mentored 1,000+ students.",
   ],
   current: [
     "FIU Computer Science",

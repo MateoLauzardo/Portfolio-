@@ -23,13 +23,20 @@ function focusWindow(id: string) {
   syncTaskbar();
 }
 
-function openWindow(id: string) {
+// What opened each window, so focus can go back there when it closes.
+const openers = new Map<string, HTMLElement>();
+const focusInto = (w: HTMLElement) => $<HTMLElement>(".win-content", w)?.focus({ preventScroll: true });
+
+function openWindow(id: string, moveFocus = true) {
   const w = win(id);
   if (!w) return;
+  const from = document.activeElement as HTMLElement | null;
+  if (from && from !== document.body && !w.contains(from)) openers.set(id, from);
   w.classList.remove("hidden");
   w.dataset.open = "true";
   delete w.dataset.minimized;
   focusWindow(id);
+  if (moveFocus) focusInto(w);
 }
 
 function topOpenWindow(except?: string) {
@@ -38,9 +45,10 @@ function topOpenWindow(except?: string) {
     .sort((a, b) => Number(b.style.zIndex || 0) - Number(a.style.zIndex || 0))[0];
 }
 
-function hideWindow(id: string, minimize: boolean) {
+function hideWindow(id: string, minimize: boolean, moveFocus = true) {
   const w = win(id);
   if (!w) return;
+  const hadFocus = w.contains(document.activeElement);
   w.classList.add("hidden");
   w.classList.remove("active");
   if (minimize) w.dataset.minimized = "true";
@@ -54,6 +62,17 @@ function hideWindow(id: string, minimize: boolean) {
   else {
     history.replaceState(null, "", location.pathname + location.search);
     syncTaskbar();
+  }
+  // Focus was inside the window that just went away: move it somewhere sensible.
+  if (moveFocus && (hadFocus || document.activeElement === document.body)) {
+    const opener = openers.get(id);
+    if (next) focusInto(next);
+    else if (opener?.isConnected && opener.offsetParent !== null) opener.focus();
+    else {
+      const tb = $<HTMLElement>(`[data-taskbar="${id}"]`);
+      if (tb) tb.focus();
+      else startBtn().focus();
+    }
   }
 }
 
@@ -70,6 +89,8 @@ function syncTaskbar() {
   const list = $("#taskbar-windows");
   if (!list) return;
   const open = windowIds().filter((id) => win(id)?.dataset.open === "true");
+  // Keep keyboard focus on the same taskbar button across the rebuild.
+  const focusedId = (document.activeElement as HTMLElement | null)?.dataset?.taskbar;
   list.replaceChildren(
     ...open.map((id) => {
       const w = win(id)!;
@@ -90,6 +111,7 @@ function syncTaskbar() {
       return li;
     }),
   );
+  if (focusedId) $<HTMLElement>(`[data-taskbar="${focusedId}"]`, list)?.focus();
 }
 
 // ---------- start menu ----------
@@ -244,16 +266,22 @@ export function initDesktop() {
     if (el.dataset.select) selectProject(el.dataset.select);
     if (el.dataset.openProject) toggleProject(el.dataset.openProject);
     if (el.dataset.copy) {
-      navigator.clipboard?.writeText(el.dataset.copy).then(() => {
-        const status = $("[data-status]", el.closest(".xp-window")!);
-        if (status) status.textContent = "Email copied to clipboard";
-      });
+      const status = $("[data-status]", el.closest(".xp-window")!);
+      const say = (msg: string) => { if (status) status.textContent = msg; };
+      const text = el.dataset.copy;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(
+          () => say("Email copied to clipboard"),
+          () => say(`Couldn't copy. The email is ${text}`),
+        );
+      } else say(`Couldn't copy. The email is ${text}`);
     }
     if (el.dataset.taskbar) {
       const id = el.dataset.taskbar;
       const tw = win(id)!;
-      if (tw.classList.contains("active") && !tw.classList.contains("hidden")) hideWindow(id, true);
-      else openWindow(id);
+      // From the taskbar, focus stays on the taskbar button.
+      if (tw.classList.contains("active") && !tw.classList.contains("hidden")) hideWindow(id, true, false);
+      else openWindow(id, false);
     }
     const action = el.dataset.action;
     const host = el.closest<HTMLElement>(".xp-window")?.dataset.window;

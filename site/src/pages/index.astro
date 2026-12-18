@@ -231,7 +231,7 @@ const startLeft = [
 
     <!-- Contact (ref-01 live-6) -->
     <Window id="contact" title="Contact — Address Book" taskbarLabel="Contact" icon="mail" section="Contact"
-      status="3 contact methods" x={240} y={120} w={560} h={420}>
+      status="3 contact methods" x={240} y={120} w={640} h={420}>
       <Fragment slot="pane">
         <div class="pane-box">
           <h3>Contact Tasks</h3>
@@ -401,7 +401,7 @@ const startLeft = [
     border-bottom: 1px solid var(--xp-group-border);
   }
   .contact-grid dt { font-weight: bold; color: var(--xp-muted); }
-  .contact-grid dd a { font-size: var(--fs-lg); font-weight: bold; text-decoration: none; overflow-wrap: anywhere; }
+  .contact-grid dd a { font-size: var(--fs-lg); font-weight: bold; text-decoration: none; overflow-wrap: break-word; }
 
   .resume-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
   .resume-frame { width: 100%; height: calc(100% - 50px); min-height: 360px; border: 1px solid var(--xp-border); background: var(--xp-content); }
