@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import Window from "../components/Window.astro";
 import Icon from "../components/Icon.astro";
-import { profile, projects, experience, skills, certification, desktopItems } from "../data/profile";
+import { profile, projects, experience, skills, certification, desktopItems, hobbies } from "../data/profile";
 
 const skillCount = skills.reduce((n, g) => n + g.items.length, 0);
 const first = projects[0]!;
@@ -16,6 +16,7 @@ const startLeft = [
   { id: "experience", label: "Experience", icon: "briefcase" },
   { id: "skills", label: "Skills", icon: "gear" },
   { id: "contact", label: "Contact", icon: "mail" },
+  { id: "hobbies", label: "Hobbies", icon: "paint" },
 ] as const;
 ---
 
@@ -43,7 +44,7 @@ const startLeft = [
         <img class="login-logo" src="/xp/startup.png" width="256" height="256" alt="Windows XP" />
         <p class="login-prompt">To begin, click your user name</p>
         <button type="button" class="user-tile" id="login-user" aria-label={`Log in as ${profile.name}`}>
-          <span class="avatar" aria-hidden="true">{profile.initials}</span>
+          <img class="avatar" src={profile.photo} width="80" height="80" alt="" />
           <span>
             <span class="user-name">{profile.name}</span>
             <span class="user-sub">{profile.loginSubtitle}</span>
@@ -103,7 +104,7 @@ const startLeft = [
         </div>
       </Fragment>
       <div class="about-head">
-        <span class="avatar" aria-hidden="true">{profile.initials}</span>
+        <img class="avatar" src={profile.photo} width="72" height="72" alt={`Photo of ${profile.name}`} />
         <div>
           <h3 class="about-name">{profile.name}</h3>
           <p class="about-tagline">{profile.tagline}</p>
@@ -124,7 +125,7 @@ const startLeft = [
     </Window>
 
     <!-- My Projects (ref-01 live-3) -->
-    <Window id="projects" title="My Projects" icon="folder" section="My Projects" showGo
+    <Window id="projects" title="My Projects" icon="folder" section="My Projects" showGo nav
       menus={["File", "Edit", "View", "Favorites", "Tools", "Help"]}
       status={`${projects.length} objects`} x={175} y={30} w={1080} h={700}>
       <Fragment slot="pane">
@@ -143,15 +144,16 @@ const startLeft = [
         <div class="pane-box">
           <h3>Actions</h3>
           <ul>
-            <li><button type="button" class="pane-link" data-open-project={first.id} id="pane-open-project">Open project details</button></li>
+            <li><button type="button" class="pane-link" data-explore-open={first.id} id="pane-open-project">Open project details</button></li>
             <li><a class="pane-link" href={profile.contact.github.url} target="_blank" rel="noopener">View GitHub</a></li>
           </ul>
         </div>
       </Fragment>
-      <ul class="project-list">
+      <!-- Folder view: select a project, double-click or "Open" to see it (ref-01 projects) -->
+      <ul class="project-list" data-explore-list>
         {projects.map((p, i) => (
           <li class="project-row" data-project={p.id} aria-current={i === 0 ? "true" : undefined}>
-            <button type="button" class="project-select" data-select={p.id}>
+            <button type="button" class="project-select" data-select={p.id} data-explore-item={p.id}>
               <Icon name="folder" size={40} />
               <span class="project-text">
                 <span class="project-name">{p.name}</span>
@@ -159,15 +161,28 @@ const startLeft = [
                 <span class="project-tech">{p.tech.join(" • ")}</span>
               </span>
             </button>
-            <button type="button" class="project-open" data-open-project={p.id} aria-expanded="false"
-              aria-controls={`project-more-${p.id}`}>Open<span class="sr-only"> {p.name}</span></button>
-            <div class="project-more" id={`project-more-${p.id}`} hidden>
-              <p class="project-dates">{p.dates}</p>
-              <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>
-            </div>
+            <button type="button" class="project-open" data-explore-open={p.id}>Open<span class="sr-only"> {p.name}</span></button>
           </li>
         ))}
       </ul>
+      <!-- Detail view: one per project, shown by desktop.ts -->
+      {projects.map((p) => (
+        <article class="proj-detail" data-explore-detail={p.id} data-title={p.name} hidden>
+          <header class="proj-head">
+            <Icon name="folder" size={56} />
+            <div>
+              <h3 class="proj-name">{p.name}</h3>
+              <p class="proj-summary">{p.summary}</p>
+            </div>
+          </header>
+          <p class="proj-metric">{p.metric}</p>
+          <ul class="proj-bullets">{p.bullets.map((b) => <li>{b}</li>)}</ul>
+          <dl class="proj-facts">
+            <dt>Dates</dt><dd>{p.dates}</dd>
+            <dt>Tech stack</dt><dd>{p.tech.join(" • ")}</dd>
+          </dl>
+        </article>
+      ))}
     </Window>
 
     <!-- Experience (ref-01 live-4) -->
@@ -252,9 +267,43 @@ const startLeft = [
       </fieldset>
     </Window>
 
+    <!-- Hobbies — My Pictures (ref-01 hobbies): thumbnails, then a photo view with Previous / Next -->
+    <Window id="hobbies" title="Hobbies — My Pictures" taskbarLabel="Hobbies" icon="paint"
+      section="My Pictures\Hobbies" nav status={`${hobbies.length} pictures`} x={150} y={60} w={980} h={640}>
+      <Fragment slot="pane">
+        <div class="pane-box">
+          <h3>File and Folder Tasks</h3>
+          {hobbies.map((h, i) => (
+            <p class="pane-text hobby-preview" data-explore-preview={h.id} hidden={i !== 0}>{h.text}</p>
+          ))}
+        </div>
+      </Fragment>
+      <ul class="hobby-grid" data-explore-list>
+        {hobbies.map((h, i) => (
+          <li>
+            <button type="button" class="hobby-thumb" data-explore-item={h.id} aria-pressed={i === 0 ? "true" : "false"}>
+              <img src={h.thumb} width="160" height="160" alt={h.alt} loading="lazy" decoding="async" />
+              <span class="hobby-title">{h.title}</span>
+              <small class="hobby-caption">{h.caption}</small>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {hobbies.map((h) => (
+        <article class="hobby-view" data-explore-detail={h.id} data-title={h.title} hidden>
+          <img class="hobby-photo" src={h.src} alt={h.alt} loading="lazy" decoding="async" />
+          <div class="hobby-text">
+            <h3 class="hobby-view-title">{h.title}</h3>
+            <p class="hobby-view-caption">{h.caption}</p>
+            <p>{h.text}</p>
+          </div>
+        </article>
+      ))}
+    </Window>
+
     <!-- Resume -->
     <Window id="resume" title="Resume — Document Viewer" taskbarLabel="Resume" icon="document" section="Resume"
-      status="December_resume.pdf" x={300} y={24} w={760} h={760}>
+      status="Resume.pdf" x={300} y={24} w={760} h={760}>
       <div class="resume-bar">
         <a class="xp-button primary" href={profile.resumeUrl} download>Download PDF</a>
         <a class="xp-button" href={profile.resumeUrl} target="_blank" rel="noopener">Open in new tab</a>
@@ -265,7 +314,7 @@ const startLeft = [
 
   <!-- Start menu (ref-01 live-7) -->
   <div class="start-menu hidden" id="start-menu" role="menu" aria-label="Start menu">
-    <div class="sm-header"><span class="avatar" aria-hidden="true">{profile.initials}</span>{profile.name}</div>
+    <div class="sm-header"><img class="avatar" src={profile.photo} width="44" height="44" alt="" />{profile.name}</div>
     <div class="sm-columns">
       <ul class="sm-col sm-left" role="none">
         {startLeft.map((item) =>
@@ -281,8 +330,10 @@ const startLeft = [
         <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="about"><Icon name="computer" size={22} />My Computer</button></li>
         <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="projects"><Icon name="folder" size={22} />My Projects</button></li>
         <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="experience"><Icon name="briefcase" size={22} />My Documents</button></li>
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="hobbies"><Icon name="folder" size={22} />My Pictures</button></li>
         <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="skills"><Icon name="gear" size={22} />Control Panel</button></li>
         <li class="sm-sep" role="separator"></li>
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-action="run"><Icon name="computer" size={22} />Run...</button></li>
         <li role="none"><button type="button" class="sm-item" role="menuitem" data-action="theme"><Icon name="theme" size={22} /><span data-theme-label>Dark theme</span></button></li>
       </ul>
     </div>
@@ -300,11 +351,65 @@ const startLeft = [
     <ul class="taskbar-windows" id="taskbar-windows" aria-label="Open windows"></ul>
     <div class="tray">
       <button type="button" class="tray-btn" data-action="theme" aria-label="Switch light or dark theme"><Icon name="theme" size={16} /></button>
-      <Icon name="volume" size={16} />
+      <button type="button" class="tray-btn" data-action="mute" aria-pressed="false" aria-label="Mute sounds"><Icon name="volume" size={16} /></button>
       <Icon name="network" size={16} />
       <time class="clock" id="clock"></time>
     </div>
   </footer>
+
+  <!-- Turn off computer dialog (ref-01): desktop goes grey behind it -->
+  <div class="xp-overlay hidden" id="shutdown-dialog">
+    <div class="tod" role="dialog" aria-modal="true" aria-labelledby="tod-title">
+      <div class="tod-head">
+        <h2 id="tod-title">Turn off computer</h2>
+        <img src="/xp/windows_flag.png" width="48" height="32" alt="" />
+      </div>
+      <div class="tod-body">
+        <button type="button" class="tod-btn" data-action="standby"><Icon name="standby" size={36} /><span>Stand By</span></button>
+        <button type="button" class="tod-btn" data-action="turnoff"><Icon name="power" size={36} /><span>Turn Off</span></button>
+        <button type="button" class="tod-btn" data-action="restart"><Icon name="restart" size={36} /><span>Restart</span></button>
+      </div>
+      <div class="tod-foot">
+        <button type="button" class="xp-button tod-cancel" data-action="cancel-dialog">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stand By: black screen until any key or click -->
+  <button type="button" class="standby hidden" id="standby" aria-label="Wake up from Stand By"></button>
+
+  <!-- Run dialog (ref-01): type a window name -->
+  <div class="xp-overlay xp-overlay-clear hidden" id="run-dialog">
+    <form class="run" role="dialog" aria-modal="true" aria-labelledby="run-title" id="run-form">
+      <header class="win-titlebar">
+        <h2 class="win-title" id="run-title">Run</h2>
+        <div class="win-controls">
+          <button type="button" class="win-btn win-close" data-action="cancel-dialog" aria-label="Close Run">
+            <span aria-hidden="true" class="glyph-close"></span>
+          </button>
+        </div>
+      </header>
+      <div class="run-body">
+        <div class="run-intro">
+          <Icon name="computer" size={32} />
+          <p>Type the name of a program, folder, document, or Internet resource, and Windows will open it for you.</p>
+        </div>
+        <label class="run-field">
+          <span>Open:</span>
+          <input type="text" id="run-input" list="run-options" autocomplete="off" spellcheck="false"
+            placeholder="about, projects, hobbies, resume…" />
+        </label>
+        <datalist id="run-options">
+          {["about", "projects", "experience", "skills", "contact", "hobbies", "resume", "github", "linkedin"].map((o) => <option value={o} />)}
+        </datalist>
+        <p class="run-error" id="run-error" role="alert"></p>
+        <div class="run-actions">
+          <button type="submit" class="xp-button">OK</button>
+          <button type="button" class="xp-button" data-action="cancel-dialog">Cancel</button>
+        </div>
+      </div>
+    </form>
+  </div>
 </Base>
 
 <script>
@@ -353,9 +458,58 @@ const startLeft = [
     cursor: pointer;
   }
   .project-open:hover { text-decoration: underline; }
-  .project-more { grid-column: 1 / -1; padding: 0 16px 12px 66px; font-size: var(--fs-md); line-height: 1.55; }
-  .project-more ul { margin: 0; padding-left: 18px; }
-  .project-dates { margin: 0 0 6px; color: var(--xp-muted); }
+
+  /* project detail view (ref-01 project open) */
+  .proj-head { display: flex; gap: 14px; align-items: center; }
+  .proj-name { margin: 0; font-family: var(--font-head); font-size: var(--fs-2xl); }
+  .proj-summary { margin: 4px 0 0; color: var(--xp-muted); font-size: var(--fs-lg); }
+  .proj-metric { margin: 16px 0 10px; color: var(--xp-link); font-size: var(--fs-xl); font-weight: bold; }
+  .proj-bullets { margin: 0 0 14px; padding-left: 20px; font-size: var(--fs-md); line-height: 1.6; }
+  .proj-facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; padding-top: 10px; border-top: 1px solid var(--xp-group-border); }
+  .proj-facts dt { color: var(--xp-link); font-weight: bold; }
+  .proj-facts dd { margin: 0; }
+
+  /* hobbies: thumbnail grid and photo view (ref-01 hobbies) */
+  .hobby-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    gap: 18px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+  }
+  .hobby-thumb {
+    display: grid;
+    gap: 2px;
+    width: 100%;
+    padding: 5px;
+    border: 1px solid transparent;
+    background: none;
+    color: var(--xp-content-text);
+    text-align: left;
+    cursor: pointer;
+  }
+  .hobby-thumb img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--xp-border);
+    outline: 4px solid var(--xp-content);
+    outline-offset: -5px;
+    margin-bottom: 4px;
+  }
+  .hobby-thumb:hover { border-color: var(--xp-select); }
+  .hobby-thumb[aria-pressed="true"] { border-color: var(--xp-select-border); background: var(--xp-select); }
+  .hobby-thumb[aria-pressed="true"] .hobby-title,
+  .hobby-thumb[aria-pressed="true"] .hobby-caption { background: var(--xp-menu-hover); color: var(--login-text); }
+  .hobby-title { padding: 1px 3px; font-weight: bold; }
+  .hobby-caption { padding: 0 3px 1px; color: var(--xp-muted); font-size: var(--fs-xs); }
+  .hobby-view { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 20px; align-items: start; }
+  .hobby-photo { width: 100%; height: auto; max-height: min(58vh, 440px); object-fit: contain; border: 1px solid var(--xp-border); background: var(--xp-face); }
+  .hobby-view-title { margin: 0 0 6px; color: var(--xp-link); font-family: var(--font-head); font-size: var(--fs-2xl); }
+  .hobby-view-caption { margin: 0 0 10px; font-weight: bold; }
+  .hobby-text p { font-size: var(--fs-md); line-height: 1.55; }
 
   .project-detail { padding: 10px; }
   .detail-name { margin: 6px 0; color: var(--xp-link); font-size: var(--fs-xl); }
@@ -410,7 +564,8 @@ const startLeft = [
     .about-actions .xp-button { width: 100%; }
     .exp-head { flex-direction: column; }
     .exp-when { text-align: left; white-space: normal; }
-    .project-more { padding-left: 16px; }
     .project-select { padding: 10px 6px; }
+    .hobby-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .hobby-view { grid-template-columns: 1fr; }
   }
 </style>

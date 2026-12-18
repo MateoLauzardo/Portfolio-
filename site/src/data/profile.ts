@@ -1,9 +1,11 @@
-// All site content. Source: references/resume/December_resume.pdf (owner's December résumé).
-// Nothing here may be invented: anything the résumé doesn't say stays out (see specs/inbox.md).
+// All site content. Source: references/resume/resume_datadog.pdf (owner's latest résumé, 2026-12-18),
+// photos from references/owner/. Nothing here may be invented: anything the owner hasn't given stays a
+// visible [placeholder] (see specs/inbox.md).
 
 export const profile = {
   name: "Mateo Lauzardo",
   initials: "ML",
+  photo: "/me/face.jpg",
   userFolder: "MateoLauzardo",
   loginSubtitle: "Software Engineer • FIU",
   tagline: "Computer Science at FIU. Software Engineer at Dakota Matting.",
@@ -57,16 +59,16 @@ export const projects: Project[] = [
     ],
   },
   {
-    id: "prep-bot",
-    name: "FIU Interview Prep Bot",
-    summary: "A Discord bot that pairs FIU students for mock interviews and delivers internship listings.",
-    tech: ["Python", "GitHub Actions", "Discord", "Railway"],
-    dates: "Nov. 2025 – Present",
-    metric: "7,000+ internship postings delivered",
+    id: "datadog",
+    name: "Datadog Agent, Open-Source Contribution",
+    summary: "A fix for a 10-second hang on certificate failures in Datadog's integrations-core, with regression tests.",
+    tech: ["Python", "Pytest", "GitHub Actions"],
+    dates: "Dec. 2026 – Present",
+    metric: "100% patch coverage across 900+ CI jobs",
     bullets: [
-      "Built a Discord bot for FIU's “Panthers to FAANG” community that matches students into 1-on-1 mock interviews by difficulty, assigning NeetCode problems, alternating roles, and posting a daily LeetCode challenge.",
-      "Automated a serverless job-scraping pipeline with GitHub Actions scheduled workflows that parses, filters, and deduplicates listings 4x daily, delivering 7,000+ internship postings to students through Discord webhooks.",
-      "Architected an async, event-driven bot on Railway that provisions permission-locked voice rooms, auto-tears them down on disconnect, and handles Discord rate limits with exponential backoff retries.",
+      "Contributed to Datadog's integrations-core, the open-source Python repo powering the Datadog Agent for 32,000+ customers, including 48% of the Fortune 500.",
+      "Traced a 10-second hang on certificate failures to the shared base package's AIA chasing logic, where URLs without a port connected to port 0.",
+      "Fixed it by defaulting to port 443 and adding Pytest regression tests, reaching 100% patch coverage across 900+ CI jobs.",
     ],
   },
   {
@@ -96,7 +98,7 @@ export const experience: Position[] = [
   {
     role: "Software Engineer",
     org: "Dakota Matting",
-    dates: "May 2026 – Present",
+    dates: "May 2026 – Dec 2026",
     place: "Hybrid",
     bullets: [
       "Built an AI-powered internal tool with Python, FastAPI, and Claude that automates the company's manual estimating process, cutting estimate creation from hours to 60 seconds across 100+ estimates daily.",
@@ -151,13 +153,48 @@ export const skills: { group: string; items: string[] }[] = [
 
 export const certification = "AWS Solutions Architect – Associate (In Progress)";
 
-// Windows that exist on the desktop, in icon order. `href` = opens a link instead of a window.
+// Hobbies (My Pictures window). Photos and titles from the owner (references/owner/hobbies/).
+// Captions and descriptions weren't given yet (hobbies.txt was empty): visible placeholders, listed in the inbox.
+export interface Hobby {
+  id: string;
+  title: string;
+  caption: string;
+  text: string;
+  src: string;
+  thumb: string;
+  alt: string;
+}
+export const hobbies: Hobby[] = [
+  {
+    id: "film", title: "Film", caption: "[Favourite films]", text: "[A sentence about film]",
+    src: "/me/film.jpg", thumb: "/me/film-thumb.jpg",
+    alt: "Movie still: a man and a woman in a yellow dress on a bench above city lights at dusk",
+  },
+  {
+    id: "music", title: "Music", caption: "[What you play or listen to]", text: "[A sentence about music]",
+    src: "/me/music.jpg", thumb: "/me/music-thumb.jpg",
+    alt: "A jazz band playing saxophone, trumpet and drums in a small, warmly lit venue",
+  },
+  {
+    id: "rock-climbing", title: "Rock climbing", caption: "[Where you climb]", text: "[A sentence about climbing]",
+    src: "/me/rockclimb.jpg", thumb: "/me/rockclimb-thumb.jpg",
+    alt: "A climber bouldering on an indoor wall with colourful holds at Velocity Miami",
+  },
+  {
+    id: "hiking", title: "Hiking", caption: "[Favourite trails]", text: "[A sentence about hiking]",
+    src: "/me/hiking.jpg", thumb: "/me/hiking-thumb.jpg",
+    alt: "Two friends standing on a large tree stump in a park under oak trees",
+  },
+];
+
+// Windows that exist on the desktop, in icon order (ref-01). `href` = opens a link instead of a window.
 export const desktopItems = [
   { id: "about", label: "About", icon: "computer" },
   { id: "projects", label: "Projects", icon: "folder" },
   { id: "experience", label: "Experience", icon: "briefcase" },
   { id: "skills", label: "Skills", icon: "gear" },
   { id: "contact", label: "Contact", icon: "mail" },
+  { id: "hobbies", label: "Hobbies", icon: "paint" },
   { id: "resume", label: "Resume", icon: "document" },
   { id: "github", label: "GitHub", icon: "drive", href: "https://github.com/MateoLauzardo" },
   { id: "linkedin", label: "LinkedIn", icon: "people", href: "https://www.linkedin.com/in/mateo-lauzardo" },
@@ -165,4 +202,5 @@ export const desktopItems = [
 
 export type IconName =
   | "computer" | "folder" | "briefcase" | "gear" | "mail" | "document" | "drive" | "people"
-  | "power" | "logoff" | "back" | "forward" | "up" | "go" | "volume" | "network" | "theme" | "start";
+  | "power" | "logoff" | "back" | "forward" | "up" | "go" | "volume" | "network" | "theme" | "start"
+  | "paint" | "standby" | "restart";

@@ -14,6 +14,8 @@ interface Props {
   status: string;
   menus?: string[];
   showGo?: boolean;
+  // Explorer navigation (Projects, Hobbies): live Back / Previous / Next / Up buttons driven by desktop.ts.
+  nav?: boolean;
   x: number;
   y: number;
   w: number;
@@ -22,8 +24,9 @@ interface Props {
 }
 const {
   id, title, taskbarLabel = title, icon, section, status,
-  menus = ["File", "Edit", "View", "Help"], showGo = false, x, y, w, h, open = false,
+  menus = ["File", "Edit", "View", "Help"], showGo = false, nav = false, x, y, w, h, open = false,
 } = Astro.props;
+const address = `C:\\Users\\${profile.userFolder}\\${section}`;
 const titleId = `win-${id}-title`;
 const hasPane = Astro.slots.has("pane");
 ---
@@ -58,14 +61,25 @@ const hasPane = Astro.slots.has("pane");
   </nav>
 
   <div class="win-toolbar">
-    <span class="tool tool-disabled"><Icon name="back" size={26} /> <span class="tool-text">Back</span></span>
-    <span class="tool tool-disabled"><Icon name="forward" size={26} /> <span class="tool-text">Forward</span></span>
-    <span class="tool tool-disabled tool-up"><Icon name="up" size={26} /> <span class="tool-text">Up</span></span>
+    {nav ? (
+      <>
+        <button type="button" class="tool tool-btn" data-nav="back" disabled><Icon name="back" size={26} /> <span class="tool-text">Back</span></button>
+        <button type="button" class="tool tool-btn" data-nav="prev" hidden><Icon name="back" size={26} /> <span class="tool-text">Previous</span></button>
+        <button type="button" class="tool tool-btn" data-nav="next" hidden><Icon name="forward" size={26} /> <span class="tool-text">Next</span></button>
+        <button type="button" class="tool tool-btn tool-up" data-nav="up" disabled><Icon name="up" size={26} /> <span class="tool-text">Up</span></button>
+      </>
+    ) : (
+      <>
+        <span class="tool tool-disabled"><Icon name="back" size={26} /> <span class="tool-text">Back</span></span>
+        <span class="tool tool-disabled"><Icon name="forward" size={26} /> <span class="tool-text">Forward</span></span>
+        <span class="tool tool-disabled tool-up"><Icon name="up" size={26} /> <span class="tool-text">Up</span></span>
+      </>
+    )}
     <div class="address">
       <span class="address-label">Address</span>
       <span class="address-field">
         {showGo && <Icon name="folder" size={16} />}
-        {`C:\\Users\\${profile.userFolder}\\${section}`}
+        <span data-address data-base={address}>{address}</span>
       </span>
     </div>
     {showGo && <span class="tool tool-go"><Icon name="go" size={20} /> <span class="tool-text">Go</span></span>}
@@ -78,5 +92,5 @@ const hasPane = Astro.slots.has("pane");
     </div>
   </div>
 
-  <footer class="win-statusbar"><span data-status role="status">{status}</span><span class="grip" aria-hidden="true"></span></footer>
+  <footer class="win-statusbar"><span data-status data-base={status} role="status">{status}</span><span class="grip" data-resize aria-hidden="true"></span></footer>
 </section>

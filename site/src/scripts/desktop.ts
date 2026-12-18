@@ -136,6 +136,7 @@ function logIn(initial: string | undefined, keyboard: boolean) {
   setTimeout(() => login.classList.add("hidden"), 400);
   sessionStorage.setItem("loggedIn", "1");
   setDesktopInert(false);
+  playSound("startup"); // the login click is the user gesture browsers need for audio
   openWindow(initial && win(initial) ? initial : "about", keyboard);
 }
 function logOff() {
@@ -174,16 +175,211 @@ function selectProject(id: string) {
   );
   $$(".project-detail").forEach((d) => (d.hidden = d.dataset.detail !== id));
   const paneOpen = $("#pane-open-project");
-  if (paneOpen) paneOpen.dataset.openProject = id;
+  if (paneOpen) paneOpen.dataset.exploreOpen = id;
 }
-function toggleProject(id: string) {
-  selectProject(id);
-  const more = $(`#project-more-${id}`);
-  const btn = $(`.project-open[data-open-project="${id}"]`);
-  if (!more || !btn) return;
-  more.hidden = !more.hidden;
-  btn.setAttribute("aria-expanded", String(!more.hidden));
-  btn.firstChild!.textContent = more.hidden ? "Open" : "Close";
+
+// ---------- explorer views (Projects, Hobbies): folder list <-> one item, Back / Previous / Next ----------
+// Markup: [data-explore-list] holds [data-explore-item=id]; [data-explore-detail=id data-title] per item;
+// optional [data-explore-preview=id] in the task pane; toolbar [data-nav]; [data-address] and [data-status].
+const explorerWin = (el: Element) => el.closest<HTMLElement>(".xp-window")!;
+const detailIds = (w: HTMLElement) => $$("[data-explore-detail]", w).map((d) => d.dataset.exploreDetail!);
+const openDetailId = (w: HTMLElement) => $("[data-explore-detail]:not([hidden])", w)?.dataset.exploreDetail;
+
+function exploreSelect(w: HTMLElement, id: string) {
+  $$("[data-explore-item]", w).forEach((b) => {
+    if (b.hasAttribute("aria-pressed")) b.setAttribute("aria-pressed", String(b.dataset.exploreItem === id));
+  });
+  $$("[data-explore-preview]", w).forEach((p) => (p.hidden = p.dataset.explorePreview !== id));
+  if (w.dataset.window === "projects") selectProject(id);
+}
+
+function setNav(w: HTMLElement, name: string, opts: { disabled?: boolean; hidden?: boolean }) {
+  const b = $<HTMLButtonElement>(`[data-nav="${name}"]`, w);
+  if (!b) return;
+  if (opts.disabled !== undefined) b.disabled = opts.disabled;
+  if (opts.hidden !== undefined) b.hidden = opts.hidden;
+}
+
+function exploreOpen(w: HTMLElement, id: string, moveFocus: boolean) {
+  const ids = detailIds(w);
+  const detail = $(`[data-explore-detail="${id}"]`, w);
+  if (!detail) return;
+  exploreSelect(w, id);
+  $("[data-explore-list]", w)!.hidden = true;
+  $$("[data-explore-detail]", w).forEach((d) => (d.hidden = d !== detail));
+  const title = detail.dataset.title!;
+  const addr = $("[data-address]", w);
+  if (addr) addr.textContent = `${addr.dataset.base}\\${title}`;
+  const status = $("[data-status]", w);
+  if (status) status.textContent = `${ids.indexOf(id) + 1} of ${ids.length} • ${title}`;
+  setNav(w, "back", { disabled: false });
+  setNav(w, "up", { disabled: false });
+  setNav(w, "prev", { hidden: ids.length < 2 });
+  setNav(w, "next", { hidden: ids.length < 2 });
+  const content = $(".win-content", w);
+  if (content) content.scrollTop = 0;
+  if (moveFocus) content?.focus({ preventScroll: true });
+}
+
+function exploreClose(w: HTMLElement, moveFocus: boolean) {
+  const id = openDetailId(w);
+  if (!id) return;
+  $$("[data-explore-detail]", w).forEach((d) => (d.hidden = true));
+  $("[data-explore-list]", w)!.hidden = false;
+  const addr = $("[data-address]", w);
+  if (addr) addr.textContent = addr.dataset.base!;
+  const status = $("[data-status]", w);
+  if (status) status.textContent = status.dataset.base!;
+  setNav(w, "back", { disabled: true });
+  setNav(w, "up", { disabled: true });
+  setNav(w, "prev", { hidden: true });
+  setNav(w, "next", { hidden: true });
+  // Keyboard users go back to the item they came from.
+  if (moveFocus) $(`[data-explore-item="${id}"]`, w)?.focus();
+}
+
+function exploreStep(w: HTMLElement, step: number, moveFocus: boolean) {
+  const id = openDetailId(w);
+  if (!id) return;
+  const ids = detailIds(w);
+  exploreOpen(w, ids[(ids.indexOf(id) + step + ids.length) % ids.length]!, moveFocus);
+}
+
+// ---------- sounds (ref-01: XP startup chime on log on, shutdown chime on turn off / restart) ----------
+const sounds: Record<string, HTMLAudioElement> = {};
+const muted = () => localStorage.getItem("muted") === "1";
+function playSound(name: "startup" | "shutdown"): HTMLAudioElement | undefined {
+  if (muted()) return undefined;
+  const a = (sounds[name] ??= new Audio(`/xp/sounds/xp-${name}.mp3`));
+  a.currentTime = 0;
+  a.play().catch(() => {}); // browsers may block audio without a user gesture
+  return a;
+}
+function syncMute() {
+  const b = $("[data-action='mute']");
+  b?.setAttribute("aria-pressed", String(muted()));
+  b?.setAttribute("aria-label", muted() ? "Unmute sounds" : "Mute sounds");
+  b?.classList.toggle("is-muted", muted());
+}
+function toggleMute() {
+  localStorage.setItem("muted", muted() ? "0" : "1");
+  syncMute();
+}
+
+// ---------- dialogs: Turn off computer, Stand By, Run ----------
+let dialogReturn: HTMLElement | null = null;
+const loginShowing = () => !$("#login")!.classList.contains("hidden");
+function openDialog(id: "shutdown-dialog" | "run-dialog") {
+  setStart(false);
+  dialogReturn = document.activeElement as HTMLElement | null;
+  $(`#${id}`)!.classList.remove("hidden");
+  setDesktopInert(true);
+  $("#login")!.toggleAttribute("inert", true);
+  if (id === "shutdown-dialog") {
+    document.body.classList.add("dimmed");
+    $<HTMLElement>("[data-action='turnoff']")?.focus();
+  } else {
+    const input = $<HTMLInputElement>("#run-input")!;
+    input.value = "";
+    $("#run-error")!.textContent = "";
+    input.focus();
+  }
+}
+function closeDialogs(restoreFocus = true) {
+  $$("#shutdown-dialog, #run-dialog").forEach((d) => d.classList.add("hidden"));
+  document.body.classList.remove("dimmed");
+  $("#login")!.toggleAttribute("inert", false);
+  setDesktopInert(loginShowing());
+  if (restoreFocus) {
+    if (dialogReturn?.isConnected && dialogReturn.offsetParent !== null) dialogReturn.focus();
+    else if (loginShowing()) $("#login-user")?.focus();
+    else startBtn().focus();
+  }
+}
+function standBy() {
+  closeDialogs(false);
+  const s = $<HTMLButtonElement>("#standby")!;
+  s.classList.remove("hidden");
+  s.focus();
+}
+function wake() {
+  $("#standby")!.classList.add("hidden");
+  if (loginShowing()) $("#login-user")?.focus();
+  else startBtn().focus();
+}
+function turnOff() {
+  closeDialogs(false);
+  playSound("shutdown");
+  shutDown();
+}
+function restart() {
+  closeDialogs(false);
+  const a = playSound("shutdown");
+  sessionStorage.removeItem("loggedIn");
+  $("#shutdown")!.classList.remove("hidden");
+  $("#shutdown")!.querySelector("p")!.textContent = "Windows is restarting…";
+  $<HTMLElement>("[data-action='power-on']")?.parentElement?.setAttribute("hidden", "");
+  const reload = () => location.reload();
+  if (a) a.addEventListener("ended", reload, { once: true });
+  setTimeout(reload, a ? 4000 : 800);
+}
+
+// Run: window names and a few aliases, like ref-01.
+const RUN: Record<string, string> = {
+  about: "about", "about me": "about", "my computer": "about",
+  projects: "projects", "my projects": "projects",
+  experience: "experience", "my documents": "experience",
+  skills: "skills", "control panel": "skills",
+  contact: "contact", email: "contact", mail: "contact",
+  hobbies: "hobbies", "my pictures": "hobbies", pictures: "hobbies",
+  resume: "resume", "résumé": "resume", cv: "resume",
+};
+function runCommand(raw: string) {
+  const q = raw.trim().toLowerCase();
+  if (!q) return;
+  const links: Record<string, string> = {
+    github: $<HTMLAnchorElement>(".desktop-icon[href*='github']")?.href ?? "",
+    linkedin: $<HTMLAnchorElement>(".desktop-icon[href*='linkedin']")?.href ?? "",
+  };
+  const link = Object.keys(links).find((k) => q.includes(k));
+  if (link) {
+    closeDialogs(false);
+    window.open(links[link], "_blank", "noopener");
+    return;
+  }
+  const key = RUN[q] ? q : Object.keys(RUN).find((k) => k.startsWith(q) || q.includes(k));
+  if (!key) {
+    $("#run-error")!.textContent = `Windows cannot find '${raw.trim()}'. Try about, projects, hobbies or resume.`;
+    return;
+  }
+  closeDialogs(false);
+  openWindow(RUN[key]!, true);
+}
+
+// ---------- resizing (status bar grip) ----------
+function enableResize(w: HTMLElement) {
+  const grip = $("[data-resize]", w);
+  if (!grip) return;
+  grip.addEventListener("pointerdown", (e) => {
+    if (SMALL.matches || w.classList.contains("maximized")) return;
+    e.preventDefault();
+    focusWindow(w.dataset.window!);
+    const rect = w.getBoundingClientRect();
+    const startX = e.clientX, startY = e.clientY;
+    grip.setPointerCapture(e.pointerId);
+    const move = (ev: PointerEvent) => {
+      const width = Math.min(Math.max(rect.width + ev.clientX - startX, 320), innerWidth - rect.left - 4);
+      const height = Math.min(Math.max(rect.height + ev.clientY - startY, 240), innerHeight - rect.top - 44);
+      w.style.setProperty("--w", `${width}px`);
+      w.style.setProperty("--h", `${height}px`);
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+  });
 }
 
 // ---------- dragging ----------
@@ -228,7 +424,8 @@ function tick() {
 export function initDesktop() {
   // Windows rendered "open" by the server count as open.
   $$(".xp-window.active").forEach((w) => (w.dataset.open = "true"));
-  $$(".xp-window").forEach(enableDrag);
+  $$(".xp-window").forEach((w) => { enableDrag(w); enableResize(w); });
+  syncMute();
 
   const params = new URLSearchParams(location.search);
   const hash = location.hash.slice(1);
@@ -246,7 +443,7 @@ export function initDesktop() {
   document.addEventListener("click", (e) => {
     const t = e.target as HTMLElement;
     const el = t.closest<HTMLElement>(
-      "[data-open], [data-action], [data-taskbar], [data-select], [data-open-project], [data-copy], [data-icon]",
+      "[data-open], [data-action], [data-taskbar], [data-explore-item], [data-explore-open], [data-nav], [data-copy], [data-icon]",
     );
 
     // Close the Start menu on any click outside it.
@@ -265,8 +462,21 @@ export function initDesktop() {
       return;
     }
     if (el.dataset.open) { setStart(false); openWindow(el.dataset.open, e.detail === 0); }
-    if (el.dataset.select) selectProject(el.dataset.select);
-    if (el.dataset.openProject) toggleProject(el.dataset.openProject);
+    // Explorer views: click selects; keyboard, touch and small screens open at once; double-click opens.
+    if (el.dataset.exploreItem) {
+      const pe = e as PointerEvent;
+      const w = explorerWin(el);
+      exploreSelect(w, el.dataset.exploreItem);
+      if (e.detail === 0 || pe.pointerType === "touch" || SMALL.matches) exploreOpen(w, el.dataset.exploreItem, e.detail === 0);
+    }
+    if (el.dataset.exploreOpen) exploreOpen(explorerWin(el), el.dataset.exploreOpen, e.detail === 0);
+    if (el.dataset.nav) {
+      const w = explorerWin(el);
+      const kb = e.detail === 0;
+      if (el.dataset.nav === "back" || el.dataset.nav === "up") exploreClose(w, kb);
+      if (el.dataset.nav === "prev") exploreStep(w, -1, false);
+      if (el.dataset.nav === "next") exploreStep(w, 1, false);
+    }
     if (el.dataset.copy) {
       const status = $("[data-status]", el.closest(".xp-window")!);
       const say = (msg: string) => { if (status) status.textContent = msg; };
@@ -292,23 +502,55 @@ export function initDesktop() {
     if (action === "maximize" && host) toggleMaximize(host);
     if (action === "theme") toggleTheme();
     if (action === "logoff") logOff();
-    if (action === "shutdown") shutDown();
+    if (action === "shutdown") openDialog("shutdown-dialog");
+    if (action === "run") openDialog("run-dialog");
+    if (action === "cancel-dialog") closeDialogs();
+    if (action === "standby") standBy();
+    if (action === "turnoff") turnOff();
+    if (action === "restart") restart();
+    if (action === "mute") toggleMute();
     if (action === "power-on") location.reload();
   });
 
   document.addEventListener("dblclick", (e) => {
-    const icon = (e.target as HTMLElement).closest<HTMLElement>("[data-icon]");
+    const t = e.target as HTMLElement;
+    const icon = t.closest<HTMLElement>("[data-icon]");
     if (icon) openWindow(icon.dataset.icon!, false);
+    const item = t.closest<HTMLElement>("[data-explore-item]");
+    if (item) exploreOpen(explorerWin(item), item.dataset.exploreItem!, false);
   });
+
+  $("#run-form")!.addEventListener("submit", (e) => {
+    e.preventDefault();
+    runCommand($<HTMLInputElement>("#run-input")!.value);
+  });
+  $("#standby")!.addEventListener("click", wake);
+  // Clicking the dim area around a dialog cancels it, like pressing Cancel.
+  $$(".xp-overlay").forEach((o) => o.addEventListener("click", (e) => { if (e.target === o) closeDialogs(); }));
 
   $("#login-user")?.addEventListener("click", (e) => logIn(hash, e.detail === 0));
   startBtn().addEventListener("click", () => setStart(startMenu().classList.contains("hidden")));
 
   document.addEventListener("keydown", (e) => {
+    // Stand By: any key wakes the screen.
+    if (!$("#standby")!.classList.contains("hidden")) { e.preventDefault(); wake(); return; }
+    const dialogOpen = $$("#shutdown-dialog, #run-dialog").some((d) => !d.classList.contains("hidden"));
+    if (e.key === "Escape" && dialogOpen) { closeDialogs(); return; }
     if (e.key === "Escape" && !startMenu().classList.contains("hidden")) {
       setStart(false);
       startBtn().focus();
+      return;
     }
+    // In an open project or photo: arrows step through items, Backspace goes back to the folder.
+    const t = e.target as HTMLElement;
+    if (dialogOpen || t.matches("input, textarea")) return;
+    const w = t.closest<HTMLElement>(".xp-window");
+    if (!w || !openDetailId(w)) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      exploreStep(w, e.key === "ArrowLeft" ? -1 : 1, t.matches(".win-content"));
+      e.preventDefault();
+    }
+    if (e.key === "Backspace") { exploreClose(w, true); e.preventDefault(); }
   });
   // Arrow keys move through the Start menu items.
   startMenu().addEventListener("keydown", (e) => {
