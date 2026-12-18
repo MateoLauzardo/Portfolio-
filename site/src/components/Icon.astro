@@ -1,4 +1,5 @@
 ---
+import { asset } from "../lib/url";
 // Icons. Names with an original XP image (public/xp/, owner decision 2026-12-18) render that PNG;
 // the rest (toolbar arrows, tray glyphs, theme) are drawn here. Artwork colours live here by exception
 // (docs/STYLE_GUIDE.md).
@@ -34,7 +35,7 @@ const png = xp[name];
 {png ? (
   <img
     class:list={["xp-icon", className]}
-    src={`/xp/${png}.png`}
+    src={asset(`xp/${png}.png`)}
     width={size}
     height={size}
     alt=""

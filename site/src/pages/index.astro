@@ -1,4 +1,5 @@
 ---
+import { asset } from "../lib/url";
 import Base from "../layouts/Base.astro";
 import Window from "../components/Window.astro";
 import Icon from "../components/Icon.astro";
@@ -41,7 +42,7 @@ const startLeft = [
       <div class="login-left"></div>
       <div class="login-divider"></div>
       <div class="login-right">
-        <img class="login-logo" src="/xp/startup.png" width="256" height="256" alt="Windows XP" />
+        <img class="login-logo" src={asset("xp/startup.png")} width="256" height="256" alt="Windows XP" />
         <p class="login-prompt">To begin, click your user name</p>
         <button type="button" class="user-tile" id="login-user" aria-label={`Log in as ${profile.name}`}>
           <img class="avatar" src={profile.photo} width="80" height="80" alt="" />
@@ -346,7 +347,7 @@ const startLeft = [
   <!-- Taskbar -->
   <footer class="taskbar">
     <button type="button" class="start-btn" id="start-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="start-menu">
-      <img src="/xp/start.png" width="97" height="30" alt="" draggable="false" /><span class="sr-only">Start menu</span>
+      <img src={asset("xp/start.png")} width="97" height="30" alt="" draggable="false" /><span class="sr-only">Start menu</span>
     </button>
     <ul class="taskbar-windows" id="taskbar-windows" aria-label="Open windows"></ul>
     <div class="tray">
@@ -362,7 +363,7 @@ const startLeft = [
     <div class="tod" role="dialog" aria-modal="true" aria-labelledby="tod-title">
       <div class="tod-head">
         <h2 id="tod-title">Turn off computer</h2>
-        <img src="/xp/windows_flag.png" width="48" height="32" alt="" />
+        <img src={asset("xp/windows_flag.png")} width="48" height="32" alt="" />
       </div>
       <div class="tod-body">
         <button type="button" class="tod-btn" data-action="standby"><Icon name="standby" size={36} /><span>Stand By</span></button>
