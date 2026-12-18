@@ -21,37 +21,17 @@ a { color: var(--xp-link); }
 }
 [hidden], .hidden { display: none !important; }
 
-/* ---------- desktop + drawn wallpaper ---------- */
+/* ---------- desktop + Bliss wallpaper ---------- */
 .desktop {
   position: fixed;
   inset: 0 0 var(--taskbar-h) 0;
   overflow: hidden;
   background:
-    radial-gradient(ellipse 18% 6% at 72% 22%, var(--cloud), transparent 70%),
-    radial-gradient(ellipse 12% 4% at 82% 30%, var(--cloud), transparent 70%),
-    radial-gradient(ellipse 22% 5% at 60% 38%, var(--cloud), transparent 70%),
-    radial-gradient(ellipse 10% 3% at 30% 16%, var(--cloud), transparent 70%),
-    radial-gradient(ellipse 15% 4% at 90% 12%, var(--cloud), transparent 70%),
-    linear-gradient(180deg, var(--sky-1) 0%, var(--sky-2) 62%, var(--sky-2) 100%);
+    linear-gradient(var(--wallpaper-dim), var(--wallpaper-dim)),
+    url("/xp/bliss.jpg") center 40% / cover no-repeat,
+    var(--sky-1);
 }
-.desktop::before,
-.desktop::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-/* far hill */
-.desktop::before {
-  left: 35%; right: -10%; top: 58%; bottom: -10%;
-  background: var(--hill-back);
-  border-radius: 60% 40% 0 0 / 40% 30% 0 0;
-}
-/* main hill */
-.desktop::after {
-  left: -20%; right: -5%; top: 52%; bottom: -30%;
-  background: radial-gradient(ellipse 80% 60% at 35% 20%, var(--hill-1), var(--hill-2) 85%);
-  border-radius: 55% 70% 0 0 / 30% 22% 0 0;
-}
+.xp-icon { object-fit: contain; flex: none; }
 
 .desktop-icons {
   position: absolute;
@@ -91,7 +71,9 @@ a { color: var(--xp-link); }
   background: var(--xp-menu-hover);
   text-shadow: none;
 }
-.desktop-icon[aria-pressed="true"] svg { opacity: 0.75; }
+.desktop-icon[aria-pressed="true"] .xp-icon,
+.desktop-icon[aria-pressed="true"] svg { opacity: 0.7; }
+.desktop-icon .xp-icon { filter: drop-shadow(1px 2px 1px var(--shade-35)); }
 
 /* ---------- window ---------- */
 .xp-window {
@@ -106,13 +88,18 @@ a { color: var(--xp-link); }
   display: flex;
   flex-direction: column;
   background: var(--xp-face);
-  border: 3px solid var(--xp-title-1);
+  /* bevelled blue frame: lighter left edge, darker right and bottom (ref-01 live-2) */
+  border: 3px solid var(--xp-frame);
+  border-color: var(--xp-frame) var(--xp-frame-dark) var(--xp-frame-dark) var(--xp-frame-light);
   border-top: 0;
   border-radius: var(--radius-title) var(--radius-title) 0 0;
-  box-shadow: 2px 4px 12px var(--shade-45);
+  box-shadow: 0 0 0 1px var(--xp-frame-dark), 3px 6px 16px var(--shade-45);
   animation: win-open var(--duration) var(--ease);
 }
-.xp-window:not(.active) { border-color: var(--xp-title-inactive); }
+.xp-window:not(.active) {
+  border-color: var(--xp-frame-inactive) var(--xp-frame-inactive-dark) var(--xp-frame-inactive-dark) var(--xp-frame-inactive);
+  box-shadow: 0 0 0 1px var(--xp-frame-inactive-dark), 2px 4px 10px var(--shade-30);
+}
 .xp-window.maximized {
   left: 0; top: 0;
   width: 100%;
@@ -127,19 +114,29 @@ a { color: var(--xp-link); }
   gap: 6px;
   height: var(--title-h);
   flex: none;
-  padding: 0 4px 0 6px;
+  padding: 0 5px 0 7px;
   color: var(--xp-title-text);
-  background: linear-gradient(180deg, var(--xp-title-2) 0%, var(--xp-title-1) 12%, var(--xp-title-2) 55%, var(--xp-title-3) 100%);
+  /* glossy bar: bright lip, lighter left edge, dark seam at the bottom */
+  background:
+    linear-gradient(90deg, var(--xp-tb-edge) 0, transparent 14px),
+    linear-gradient(180deg,
+      var(--xp-tb-lip) 0%, var(--xp-tb-1) 8%, var(--xp-tb-2) 40%,
+      var(--xp-tb-3) 88%, var(--xp-tb-3) 93%, var(--xp-tb-4) 95%, var(--xp-tb-seam) 96%, var(--xp-tb-seam) 100%);
   border-radius: calc(var(--radius-title) - 1px) calc(var(--radius-title) - 1px) 0 0;
+  box-shadow: inset 0 1px 0 var(--light-35);
   cursor: default;
   user-select: none;
   touch-action: none;
 }
-.xp-window:not(.active) .win-titlebar { background: var(--xp-title-inactive); }
+.xp-window:not(.active) .win-titlebar {
+  background: linear-gradient(180deg, var(--xp-tbi-1) 0%, var(--xp-tbi-2) 25%, var(--xp-tbi-3) 85%, var(--xp-tbi-4) 100%);
+}
+.win-title-icon { filter: drop-shadow(1px 1px 0 var(--shade-30)); }
 .win-title {
   flex: 1;
   margin: 0;
   overflow: hidden;
+  font-family: var(--font-brand);
   font-size: var(--fs-lg);
   font-weight: bold;
   white-space: nowrap;
@@ -152,13 +149,20 @@ a { color: var(--xp-link); }
   width: 21px;
   height: 21px;
   padding: 0;
-  border: 1px solid var(--xp-title-text);
+  border: 1px solid var(--xp-cap-shine);
   border-radius: var(--radius-btn);
-  background: linear-gradient(180deg, var(--xp-title-2), var(--xp-title-3));
+  background: radial-gradient(circle at 90% 90%,
+    var(--xp-cap-1) 0%, var(--xp-cap-2) 55%, var(--xp-cap-3) 70%, var(--xp-cap-4) 90%, var(--xp-cap-shine) 100%);
+  box-shadow: 0 0 0 1px var(--shade-20);
   cursor: pointer;
 }
-.win-close { background: linear-gradient(180deg, var(--xp-close-1), var(--xp-close-2)); }
-.win-btn:hover { filter: brightness(1.15); }
+.win-close {
+  background: radial-gradient(circle at 90% 90%,
+    var(--xp-cap-close-1) 0%, var(--xp-cap-close-2) 55%, var(--xp-cap-close-3) 70%, var(--xp-cap-close-4) 90%, var(--xp-cap-shine) 100%);
+}
+.win-btn:hover { filter: brightness(1.15) saturate(1.1); }
+.win-btn:active { filter: brightness(0.85); }
+.xp-window:not(.active) .win-btn { opacity: 0.75; }
 .glyph-min, .glyph-max, .glyph-close { position: absolute; inset: 0; margin: auto; }
 .glyph-min { width: 7px; height: 3px; top: 9px; background: var(--xp-title-text); }
 .glyph-max { width: 10px; height: 9px; border: 1px solid var(--xp-title-text); border-top-width: 3px; }
@@ -238,6 +242,8 @@ a { color: var(--xp-link); }
   background: var(--xp-content);
   border-left: 1px solid var(--xp-group-border);
 }
+/* Keyboard focus on the scrollable content: a subtle inset ring, not a frame around the pane. */
+.win-content:focus-visible { outline: 1px dotted var(--xp-focus); outline-offset: -4px; }
 .win-statusbar {
   display: flex;
   justify-content: space-between;
@@ -258,14 +264,16 @@ a { color: var(--xp-link); }
   margin-bottom: 12px;
   overflow: hidden;
   background: var(--xp-pane-box);
-  border-radius: var(--radius-btn) var(--radius-btn) 0 0;
+  border: 1px solid var(--xp-pane-box-border);
+  border-radius: var(--radius-title) var(--radius-title) 0 0;
+  box-shadow: 0 1px 2px var(--shade-20);
 }
 .pane-box h3 {
   margin: 0;
   padding: 5px 9px;
-  color: var(--xp-link);
+  color: var(--xp-pane-head-text);
   font-size: var(--fs-md);
-  background: var(--xp-pane-head);
+  background: linear-gradient(90deg, var(--xp-pane-head-start) 0%, var(--xp-pane-head) 100%);
 }
 .pane-box ul { margin: 0; padding: 6px 9px 8px; list-style: none; }
 .pane-box li { padding: 3px 0; }
@@ -292,19 +300,28 @@ a { color: var(--xp-link); }
   padding: 0 14px;
   border: 1px solid var(--xp-button-border);
   border-radius: var(--radius-btn);
-  background: linear-gradient(180deg, var(--xp-button-1), var(--xp-button-2));
+  background: linear-gradient(180deg, var(--xp-button-1) 0%, var(--xp-button-2) 86%, var(--xp-button-3) 100%);
   color: var(--xp-face-text);
   font-size: var(--fs-lg);
   text-decoration: none;
   cursor: pointer;
 }
-.xp-button:hover { box-shadow: inset 0 0 0 1px var(--xp-focus); }
+/* XP's orange hover glow inside the button edge */
+.xp-button:hover {
+  box-shadow:
+    inset -1px 1px var(--xp-hover-3), inset 1px 2px var(--xp-hover-1),
+    inset -2px 2px var(--xp-hover-1), inset 2px -2px var(--xp-hover-2);
+}
+.xp-button:active { background: linear-gradient(180deg, var(--xp-button-3), var(--xp-button-2) 20%, var(--xp-button-1)); }
 .xp-button.primary {
   border-color: var(--xp-primary-2);
   background: linear-gradient(180deg, var(--xp-primary-1), var(--xp-primary-2));
   color: var(--xp-primary-text);
   font-weight: bold;
+  text-shadow: 0 1px 0 var(--shade-30);
+  box-shadow: inset 0 1px 0 var(--light-35);
 }
+.xp-button.primary:hover { box-shadow: inset 0 1px 0 var(--light-35), inset 0 0 0 2px var(--xp-hover-1); }
 
 /* ---------- content pieces ---------- */
 .group-box {
@@ -348,27 +365,24 @@ a { color: var(--xp-link); }
   height: var(--taskbar-h);
   display: flex;
   align-items: stretch;
-  background: linear-gradient(180deg, var(--xp-taskbar-1) 0%, var(--xp-taskbar-2) 100%);
-  border-top: 1px solid var(--xp-taskbar-btn);
+  /* glossy band: dark top edge, bright highlight, deep blue body (ref-01 live-7) */
+  background: linear-gradient(180deg,
+    var(--tb-edge) 0%, var(--tb-hi-2) 6%, var(--tb-hi) 10%, var(--tb-hi-2) 12%,
+    var(--tb-mid-2) 18%, var(--tb-mid) 38%, var(--tb-low) 86%, var(--tb-mid) 92%, var(--tb-bottom) 100%);
 }
+/* The original green start button image (public/xp/start.png). */
 .start-btn {
   display: flex;
-  align-items: center;
-  gap: 4px;
-  padding: 0 22px 0 10px;
+  align-items: stretch;
+  flex: none;
+  padding: 0;
   border: 0;
-  border-radius: 0 14px 14px 0;
-  background: linear-gradient(180deg, var(--xp-start-1), var(--xp-start-2));
-  color: var(--login-text);
-  font-family: var(--font-brand);
-  font-size: var(--fs-2xl);
-  font-style: italic;
-  font-weight: bold;
-  text-shadow: 1px 1px 1px var(--shade-50);
-  box-shadow: inset -2px 0 3px var(--shade-30);
+  background: none;
   cursor: pointer;
 }
-.start-btn[aria-expanded="true"] { filter: brightness(0.85); }
+.start-btn img { display: block; width: auto; height: 100%; }
+.start-btn:hover img { filter: brightness(1.1); }
+.start-btn[aria-expanded="true"] img { filter: brightness(0.85); }
 .taskbar-windows {
   display: flex;
   flex: 1;
@@ -387,29 +401,36 @@ a { color: var(--xp-link); }
   height: 100%;
   padding: 0 8px;
   overflow: hidden;
-  border: 1px solid var(--xp-taskbar-2);
+  border: 0;
   border-radius: var(--radius-btn);
   background: var(--xp-taskbar-btn);
   color: var(--login-text);
   font-size: var(--fs-sm);
   white-space: nowrap;
+  box-shadow: inset -1px 0 var(--shade-30), inset 1px 1px 1px var(--light-20);
   cursor: pointer;
 }
+.taskbar-btn:hover { background: var(--tb-btn-hover); }
 .taskbar-btn span { overflow: hidden; text-overflow: ellipsis; }
+.taskbar-btn .xp-icon, .taskbar-btn svg { width: 16px; height: 16px; }
 .taskbar-btn[aria-pressed="true"] {
   background: var(--xp-taskbar-btn-active);
   font-weight: bold;
-  box-shadow: inset 1px 1px 3px var(--shade-50);
+  box-shadow: inset 0 0 1px 1px var(--shade-20), inset 1px 0 1px var(--shade-70);
 }
 .tray {
   display: flex;
   align-items: center;
   gap: 8px;
   padding: 0 12px;
-  background: var(--xp-tray);
-  border-left: 1px solid var(--xp-tray-border);
+  background: linear-gradient(180deg,
+    var(--tray-edge) 1%, var(--tray-1) 6%, var(--tray-hi) 10%, var(--tray-1) 19%,
+    var(--tray-1) 63%, var(--tray-2) 81%, var(--tray-1) 94%, var(--tray-bottom) 100%);
+  border-left: 1px solid var(--tray-border);
+  box-shadow: inset 1px 0 1px var(--tray-glow);
   color: var(--login-text);
   font-size: var(--fs-sm);
+  text-shadow: 0 1px 0 var(--shade-30);
 }
 .tray-btn {
   display: grid;
@@ -431,30 +452,40 @@ a { color: var(--xp-link); }
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 2px solid var(--xp-title-1);
+  border: 1px solid var(--xp-menu-border);
   border-radius: var(--radius-title) var(--radius-title) 0 0;
   box-shadow: 3px 3px 10px var(--shade-50);
   animation: menu-up var(--duration) var(--ease);
 }
 @keyframes menu-up { from { transform: translateY(12px); opacity: 0; } }
 .sm-header {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 10px;
   color: var(--login-text);
   font-family: var(--font-brand);
-  font-size: var(--fs-xl);
+  font-size: var(--fs-menu-head);
   font-weight: bold;
   text-shadow: 1px 1px 1px var(--shade-50);
-  background: linear-gradient(180deg, var(--xp-title-2), var(--xp-title-1));
-  border-bottom: 2px solid var(--login-accent);
+  background: linear-gradient(180deg,
+    var(--sm-head-1) 0%, var(--sm-head-2) 12%, var(--sm-head-2) 20%, var(--sm-head-3) 60%, var(--sm-head-4) 100%);
+  box-shadow: inset 0 1px 0 var(--light-35);
 }
-.sm-header .avatar { width: 44px; height: 44px; font-size: var(--fs-lg); }
+/* orange rule under the header, fading at both ends */
+.sm-header::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--sm-rule) 30%, var(--sm-rule) 70%, transparent);
+}
+.sm-header .avatar { width: 44px; height: 44px; font-size: var(--fs-lg); border-color: var(--login-text); outline: 0; box-shadow: 0 1px 3px var(--shade-50); }
 .sm-columns { display: grid; grid-template-columns: 1fr 1fr; min-height: 0; overflow-y: auto; }
 .sm-col { margin: 0; padding: 6px 0; list-style: none; }
 .sm-left { background: var(--xp-menu-left); }
-.sm-right { background: var(--xp-menu-right); border-left: 1px solid var(--xp-group-border); }
+.sm-right { background: var(--xp-menu-right); border-left: 1px solid var(--xp-menu-right-border); }
 .sm-item {
   display: flex;
   align-items: center;
@@ -469,7 +500,7 @@ a { color: var(--xp-link); }
   text-decoration: none;
   cursor: pointer;
 }
-.sm-right .sm-item { color: var(--xp-link); font-weight: bold; }
+.sm-right .sm-item { color: var(--xp-menu-right-text); font-weight: bold; }
 .sm-item:hover, .sm-item:focus-visible { background: var(--xp-menu-hover); color: var(--login-text); outline: none; }
 .sm-sep { height: 1px; margin: 4px 10px; background: var(--xp-group-border); }
 .sm-footer {
@@ -477,7 +508,8 @@ a { color: var(--xp-link); }
   justify-content: flex-end;
   gap: 8px;
   padding: 6px 10px;
-  background: linear-gradient(180deg, var(--xp-title-2), var(--xp-title-1));
+  background: linear-gradient(180deg, var(--sm-foot-1) 0%, var(--sm-foot-2) 49%, var(--sm-foot-3) 100%);
+  box-shadow: inset 0 1px 0 var(--light-20);
 }
 .sm-footer button {
   display: flex;
@@ -488,9 +520,11 @@ a { color: var(--xp-link); }
   background: none;
   color: var(--login-text);
   font-size: var(--fs-md);
+  font-weight: bold;
+  text-shadow: 0 1px 0 var(--shade-30);
   cursor: pointer;
 }
-.sm-footer button:hover { background: var(--light-15); }
+.sm-footer button:hover { background: var(--light-15); border-radius: var(--radius-btn); }
 
 /* ---------- login and shutdown screens ---------- */
 .login {
@@ -504,58 +538,84 @@ a { color: var(--xp-link); }
   transition: opacity 400ms var(--ease);
 }
 .login.leaving { opacity: 0; pointer-events: none; }
-.login-band-top { background: linear-gradient(180deg, var(--login-band), var(--login-bg)); }
+.login-band-top {
+  background: linear-gradient(180deg, var(--login-band) 0%, var(--login-band-2) 45%, var(--login-bg) 100%);
+}
 .login-band-bottom {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
   padding: 0 5vw;
-  background: linear-gradient(180deg, var(--login-band), var(--login-band));
-  border-top: 2px solid var(--login-accent);
+  background: linear-gradient(180deg, var(--login-band-2) 0%, var(--login-band) 100%);
+}
+/* orange rule on top of the bottom band, bright in the middle (ref-01 live-1) */
+.login-band-bottom::before {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--login-band-2), var(--login-accent) 20%, var(--login-accent) 80%, var(--login-band-2));
 }
 .login-middle {
   display: grid;
-  grid-template-columns: 1fr 2px 1fr;
+  grid-template-columns: minmax(0, 32fr) 1px minmax(0, 68fr);
   align-items: center;
-  gap: 32px;
-  padding: 0 4vw;
+  gap: 0;
+  /* soft light glow in the upper left, like the XP welcome screen */
+  background:
+    radial-gradient(ellipse 55% 70% at 8% 18%, var(--login-glow), transparent 70%),
+    var(--login-bg);
 }
-.login-divider { align-self: stretch; margin: 40px 0; background: linear-gradient(180deg, transparent, var(--light-60), transparent); }
-.wordmark { justify-self: end; text-align: right; font-family: var(--font-brand); }
-.wordmark .wm-name { display: block; font-size: var(--fs-login); font-weight: bold; text-shadow: 1px 2px 2px var(--shade-35); }
-.wordmark .wm-sub { font-size: var(--fs-login-sub); font-style: italic; color: var(--login-accent); font-weight: bold; text-shadow: 1px 1px 1px var(--shade-40); }
-.login-right p { margin: 0 0 18px; font-size: var(--fs-xl); }
+.login-divider {
+  align-self: stretch;
+  margin: 48px 0;
+  background: linear-gradient(180deg, transparent, var(--login-line) 25%, var(--login-line) 75%, transparent);
+}
+.login-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 0 4vw 0 28px;
+}
+.login-logo { width: 230px; height: auto; margin: 0 0 12px 90px; }
+.login-prompt { margin: 0 0 30px 56px; font-family: var(--font-head); font-size: var(--fs-xl); text-shadow: 0 1px 1px var(--shade-30); }
 .user-tile {
   display: flex;
   align-items: center;
   gap: 14px;
-  width: min(420px, 100%);
-  padding: 10px;
+  width: min(510px, 100%);
+  padding: 10px 14px;
   border: 0;
-  border-radius: var(--radius-title);
-  background: linear-gradient(90deg, var(--login-tile), transparent);
+  border-radius: var(--radius-title) 0 0 var(--radius-title);
+  background: linear-gradient(90deg, var(--login-tile) 0%, var(--login-tile) 30%, transparent 100%);
   color: var(--login-text);
   text-align: left;
   cursor: pointer;
 }
-.user-tile:hover, .user-tile:focus-visible { background: linear-gradient(90deg, var(--login-tile-hover), transparent); }
-.user-tile .avatar { border-color: var(--login-text); outline: 0; }
-.user-name { display: block; font-size: var(--fs-2xl); }
+/* Focus shows as the darker hover tile plus a white edge, not a dotted box (the tile is focused on load). */
+.user-tile:hover, .user-tile:focus-visible { background: linear-gradient(90deg, var(--login-tile-hover) 0%, var(--login-tile) 40%, transparent 100%); }
+.user-tile:focus-visible { outline: 0; box-shadow: inset 2px 0 0 var(--login-text); }
+.user-tile .avatar { width: 80px; height: 80px; border: 2px solid var(--login-text); outline: 0; border-radius: var(--radius-btn); box-shadow: 0 1px 4px var(--shade-40); }
+.user-name { display: block; font-family: var(--font-head); font-size: var(--fs-2xl); text-shadow: 0 1px 1px var(--shade-35); }
 .user-sub { font-size: var(--fs-md); }
 .power-btn {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   padding: 4px;
   border: 0;
   background: none;
   color: var(--login-text);
+  font-family: var(--font-brand);
   font-size: var(--fs-xl);
   font-weight: bold;
+  text-shadow: 0 1px 1px var(--shade-40);
   cursor: pointer;
 }
-.login-help { margin: 0; max-width: 320px; font-size: var(--fs-md); text-align: right; }
+.power-btn:hover .xp-icon { filter: brightness(1.15); }
+.login-help { margin: 0; max-width: 360px; font-size: var(--fs-md); line-height: 1.5; text-align: right; }
 
 .shutdown {
   position: fixed;
@@ -589,18 +649,23 @@ a { color: var(--xp-link); }
   .win-body { grid-template-columns: 1fr; }
   .win-content { border-left: 0; }
   .desktop-icons { grid-template-rows: repeat(auto-fill, 86px); }
-  .start-btn { padding-right: 12px; font-size: var(--fs-xl); }
-  .start-btn .start-label { display: none; }
   .taskbar-windows li { flex-basis: 40px; }
+  .taskbar-btn { justify-content: center; }
   .taskbar-btn span { display: none; }
   .tray .clock { display: none; }
-  .login-middle { grid-template-columns: 1fr; gap: 20px; }
-  .login-divider { display: none; }
-  .wordmark { justify-self: start; text-align: left; }
+  .login-middle { grid-template-columns: 1fr; }
+  .login-left, .login-divider { display: none; }
+  .login-right { align-items: center; padding: 0 16px; }
+  .login-logo { width: 170px; margin: 0 0 8px; }
+  .login-prompt { margin: 0 0 18px; text-align: center; }
+  .user-tile { border-radius: var(--radius-title); }
+  .user-tile .avatar { width: 64px; height: 64px; }
   .login-help { display: none; }
 }
-@media (max-width: 960px) {
-  .login-help { max-width: 220px; }
+@media (max-width: 960px) and (min-width: 701px) {
+  .login-help { max-width: 240px; }
+  .login-logo { margin-left: 40px; }
+  .login-prompt { margin-left: 20px; }
 }
 @media (max-width: 960px) and (min-width: 701px) {
   .win-body { grid-template-columns: 170px 1fr; }

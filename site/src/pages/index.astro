@@ -37,13 +37,11 @@ const startLeft = [
   <div class="login" id="login" role="region" aria-label="Welcome">
     <div class="login-band-top"></div>
     <div class="login-middle">
-      <div class="wordmark" aria-hidden="true">
-        <span class="wm-name">{profile.name}</span>
-        <span class="wm-sub">portfolio</span>
-      </div>
+      <div class="login-left"></div>
       <div class="login-divider"></div>
       <div class="login-right">
-        <p>To begin, click your user name</p>
+        <img class="login-logo" src="/xp/startup.png" width="256" height="256" alt="Windows XP" />
+        <p class="login-prompt">To begin, click your user name</p>
         <button type="button" class="user-tile" id="login-user" aria-label={`Log in as ${profile.name}`}>
           <span class="avatar" aria-hidden="true">{profile.initials}</span>
           <span>
@@ -73,12 +71,12 @@ const startLeft = [
         <li>
           {"href" in item ? (
             <a class="desktop-icon" href={item.href} target="_blank" rel="noopener">
-              <Icon name={item.icon} />
+              <Icon name={item.icon} size={40} />
               <span class="icon-label">{item.label}</span>
             </a>
           ) : (
             <button type="button" class="desktop-icon" data-icon={item.id} aria-pressed="false">
-              <Icon name={item.icon} />
+              <Icon name={item.icon} size={40} />
               <span class="icon-label">{item.label}</span>
             </button>
           )}
@@ -297,7 +295,7 @@ const startLeft = [
   <!-- Taskbar -->
   <footer class="taskbar">
     <button type="button" class="start-btn" id="start-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="start-menu">
-      <Icon name="start" size={24} /><span class="start-label">start</span><span class="sr-only"> menu</span>
+      <img src="/xp/start.png" width="97" height="30" alt="" draggable="false" /><span class="sr-only">Start menu</span>
     </button>
     <ul class="taskbar-windows" id="taskbar-windows" aria-label="Open windows"></ul>
     <div class="tray">
@@ -316,6 +314,7 @@ const startLeft = [
 
 <style>
   .about-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .about-name, .project-name, .detail-name, .exp-role { font-family: var(--font-head); }
   .about-name { margin: 0; font-size: var(--fs-2xl); font-weight: normal; }
   .about-tagline { margin: 4px 0 0; color: var(--xp-muted); font-size: var(--fs-lg); font-style: italic; }
   .about-p { margin: 0 0 10px; font-size: var(--fs-md); line-height: 1.6; }

@@ -1,6 +1,7 @@
 ---
-// Our own simple icons in an early-2000s desktop palette (not copied artwork).
-// Artwork colours live here by exception (docs/STYLE_GUIDE.md).
+// Icons. Names with an original XP image (public/xp/, owner decision 2026-12-18) render that PNG;
+// the rest (toolbar arrows, tray glyphs, theme) are drawn here. Artwork colours live here by exception
+// (docs/STYLE_GUIDE.md).
 import type { IconName } from "../data/profile";
 
 interface Props {
@@ -10,8 +11,34 @@ interface Props {
 }
 const { name, size = 48, class: className } = Astro.props;
 const id = `g${Math.random().toString(36).slice(2, 8)}`;
+
+const xp: Partial<Record<IconName, string>> = {
+  computer: "computer",
+  folder: "folder",
+  briefcase: "bag",
+  gear: "settings",
+  mail: "mail",
+  document: "paper",
+  drive: "local-disk",
+  people: "people",
+  power: "shut_down",
+  logoff: "key",
+  start: "windows_flag",
+};
+const png = xp[name];
 ---
 
+{png ? (
+  <img
+    class:list={["xp-icon", className]}
+    src={`/xp/${png}.png`}
+    width={size}
+    height={size}
+    alt=""
+    decoding="async"
+    draggable="false"
+  />
+) : (
 <svg
   class={className}
   width={size}
@@ -165,3 +192,4 @@ const id = `g${Math.random().toString(36).slice(2, 8)}`;
     </>
   )}
 </svg>
+)}
