@@ -1,5 +1,6 @@
 // Desktop behaviour (ref-01): login, windows (open, focus, drag, minimise, maximise, close),
 // taskbar buttons, Start menu, hash links (#projects), theme, clock.
+import { asset } from "../lib/url";
 
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) =>
   root.querySelector<T & HTMLElement>(sel);
@@ -254,7 +255,7 @@ const sounds: Record<string, HTMLAudioElement> = {};
 const muted = () => localStorage.getItem("muted") === "1";
 function playSound(name: "startup" | "shutdown"): HTMLAudioElement | undefined {
   if (muted()) return undefined;
-  const a = (sounds[name] ??= new Audio(`/xp/sounds/xp-${name}.mp3`));
+  const a = (sounds[name] ??= new Audio(asset(`xp/sounds/xp-${name}.mp3`)));
   a.currentTime = 0;
   a.play().catch(() => {}); // browsers may block audio without a user gesture
   return a;
@@ -457,7 +458,7 @@ export function initDesktop() {
     // "Turning on": try the XP startup chime now. Most browsers block audio until the first click;
     // then it plays on the login click instead (logIn), never twice.
     if (!muted()) {
-      const a = (sounds.startup ??= new Audio("/xp/sounds/xp-startup.mp3"));
+      const a = (sounds.startup ??= new Audio(asset("xp/sounds/xp-startup.mp3")));
       a.play().then(() => { startupPlayed = true; }, () => {});
     }
   }

@@ -1,11 +1,12 @@
 // All site content. Source: references/resume/resume_datadog.pdf (owner's latest résumé, 2026-12-18),
 // photos from references/owner/. Nothing here may be invented: anything the owner hasn't given stays a
 // visible [placeholder] (see specs/inbox.md).
+import { asset } from "../lib/url";
 
 export const profile = {
   name: "Mateo Lauzardo",
   initials: "ML",
-  photo: "/me/face.jpg",
+  photo: asset("me/face.jpg"),
   userFolder: "MateoLauzardo",
   loginSubtitle: "Software Engineer • FIU",
   tagline: "Computer Science at FIU. Software Engineer at Dakota Matting.",
@@ -31,7 +32,7 @@ export const profile = {
     linkedin: { label: "linkedin.com/in/mateo-lauzardo", url: "https://www.linkedin.com/in/mateo-lauzardo" },
     github: { label: "github.com/MateoLauzardo", url: "https://github.com/MateoLauzardo" },
   },
-  resumeUrl: "/resume.pdf",
+  resumeUrl: asset("resume.pdf"),
 };
 
 export interface Project {
@@ -167,35 +168,35 @@ export interface Hobby {
 export const hobbies: Hobby[] = [
   {
     id: "film", title: "Film", caption: "Favourite movie: Whiplash", text: "My favourite movie is Whiplash.",
-    src: "/me/film.jpg", thumb: "/me/film-thumb.jpg",
+    src: asset("me/film.jpg"), thumb: asset("me/film-thumb.jpg"),
     alt: "Movie still: a man and a woman in a yellow dress on a bench above city lights at dusk",
   },
   {
     id: "music", title: "Music", caption: "Guitar and violin", text: "I play guitar and violin.",
-    src: "/me/music.jpg", thumb: "/me/music-thumb.jpg",
+    src: asset("me/music.jpg"), thumb: asset("me/music-thumb.jpg"),
     alt: "A jazz band playing saxophone, trumpet and drums in a small, warmly lit venue",
   },
   {
     id: "rock-climbing", title: "Rock climbing", caption: "Climbing events",
     text: "I've taken part in professional rock climbing events.",
-    src: "/me/rockclimb.jpg", thumb: "/me/rockclimb-thumb.jpg",
+    src: asset("me/rockclimb.jpg"), thumb: asset("me/rockclimb-thumb.jpg"),
     alt: "A climber bouldering on an indoor wall with colourful holds at Velocity Miami",
   },
   {
     id: "hiking", title: "Hiking", caption: "My hiking crew", text: "My hiking crew.",
-    src: "/me/hiking.jpg", thumb: "/me/hiking-thumb.jpg",
+    src: asset("me/hiking.jpg"), thumb: asset("me/hiking-thumb.jpg"),
     alt: "Two friends standing on a large tree stump in a park under oak trees",
   },
   {
     id: "gaming", title: "Gaming", caption: "Dark Souls, World of Warcraft, Minecraft",
     text: "I play Dark Souls, World of Warcraft and Minecraft.",
-    src: "/me/darksouls.jpg", thumb: "/me/darksouls-thumb.jpg",
+    src: asset("me/darksouls.jpg"), thumb: asset("me/darksouls-thumb.jpg"),
     alt: "Dark Souls III cover art: an armoured knight with a sword against a burning yellow sky",
   },
   {
     id: "manga", title: "Manga", caption: "One Piece, The Climber, Black Clover",
     text: "I read One Piece, The Climber and Black Clover.",
-    src: "/me/onepiece.jpg", thumb: "/me/onepiece-thumb.jpg",
+    src: asset("me/onepiece.jpg"), thumb: asset("me/onepiece-thumb.jpg"),
     alt: "One Piece manga volume cover with Luffy and his crew celebrating",
   },
 ];
