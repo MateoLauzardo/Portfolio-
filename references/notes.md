@@ -60,6 +60,6 @@ Captured 2026-12-18: `captures/ref-01/desktop.png`, `mobile.png`, `styles.json`,
   task pane are hidden; Address bar stays. About buttons become full-width stacked. Taskbar keeps start,
   small window buttons, tray.
 
-**Not to copy:** the Microsoft/Windows logo and flag, the wallpaper photo, Microsoft's icon artwork,
-the owner of ref-01's photo, text and code. We rebuild the look with our own code, CSS-drawn
-wallpaper and our own SVG icons.
+**Use / don't use** (owner decision 2026-12-18): use the original XP artwork ref-01 uses (wallpaper,
+Windows logo and flag, start button, system icons; saved in `xp-assets/`). Don't use the ref-01
+owner's photo, text, personal images or code.
