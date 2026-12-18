@@ -4,11 +4,13 @@ One per line: `- ref-<nn>: <url> — what you like about it (and what you don't)
 Number them in order; design-research uses the number as the capture name.
 
 ## Sites
-- ref-01: <url> — <what you like>
+- ref-01: https://emanuelnader.dev/#about — owner, 2026-12-18: "I want my portfolio to look exactly like this." The whole thing: login screen, desktop, windows, taskbar, Start menu, phone layout.
+
+## Content source
+- `resume/December_resume.pdf` — owner, 2026-12-18: all facts and information come from this résumé. Anything it doesn't cover is handled later.
 
 ## Images (files in images/)
-- <file name> — <what you like>
+- (none yet)
 
 ## Words
-Anything else: the feeling you want, sites you don't like, must-haves.
-- 
+- Look: exactly like ref-01. Content: only from the December résumé.
