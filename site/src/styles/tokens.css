@@ -26,19 +26,57 @@
   --xp-close-1: #e2683c;
   --xp-close-2: #c33b13;
 
+  /* glossy title bar stops (ref-01 live-2: bright top lip, deep blue body, dark bottom seam) */
+  --xp-tb-lip: #0997ff;
+  --xp-tb-1: #0053ee;
+  --xp-tb-2: #0050ee;
+  --xp-tb-3: #0066ff;
+  --xp-tb-4: #005bff;
+  --xp-tb-seam: #003dd7;
+  --xp-tb-edge: rgba(255, 255, 255, 0.22);
+  --xp-tbi-1: #94afe8;
+  --xp-tbi-2: #7996de;
+  --xp-tbi-3: #82a9e9;
+  --xp-tbi-4: #7a93df;
+
+  /* window frame bevel */
+  --xp-frame: #0831d9;
+  --xp-frame-light: #166aee;
+  --xp-frame-dark: #001ea0;
+  --xp-frame-inactive: #7a96df;
+  --xp-frame-inactive-dark: #5a76c6;
+
+  /* glassy caption buttons */
+  --xp-cap-1: #0054e9;
+  --xp-cap-2: #2263d5;
+  --xp-cap-3: #4479e4;
+  --xp-cap-4: #a3bbec;
+  --xp-cap-close-1: #cc4600;
+  --xp-cap-close-2: #dc6527;
+  --xp-cap-close-3: #cd7546;
+  --xp-cap-close-4: #ffccb2;
+  --xp-cap-shine: #ffffff;
+
   /* task pane */
   --xp-pane-1: #7ba2e7;
   --xp-pane-2: #6375d6;
   --xp-pane-box: #ffffff;
   --xp-pane-head: #c6d3f7;
+  --xp-pane-head-start: #ffffff;
+  --xp-pane-head-text: #215dc6;
+  --xp-pane-box-border: #ffffff;
 
   /* buttons */
   --xp-primary-1: #2574e0;
   --xp-primary-2: #0b57d0;
   --xp-primary-text: #ffffff;
   --xp-button-1: #fefefe;
-  --xp-button-2: #e3e0cf;
-  --xp-button-border: #8e8f8f;
+  --xp-button-2: #ecebe6;
+  --xp-button-3: #d6d0c5;
+  --xp-button-border: #003c74;
+  --xp-hover-1: #fdd889;
+  --xp-hover-2: #e5a01a;
+  --xp-hover-3: #fff0cf;
   --xp-focus: #e68b2c;
 
   /* taskbar and start */
@@ -52,21 +90,48 @@
   --xp-tray-border: #0b5fc0;
   --xp-menu-left: #ffffff;
   --xp-menu-right: #d3e5fa;
+  --xp-menu-right-border: #95bdee;
+  --xp-menu-right-text: #00136b;
   --xp-menu-hover: #316ac5;
+  --xp-menu-border: #0b5bd6;
+
+  /* glossy taskbar, tray and start menu bands (ref-01 live-7) */
+  --tb-edge: #1f2f86;
+  --tb-hi: #4490e6;
+  --tb-hi-2: #3682e5;
+  --tb-mid: #2157d6;
+  --tb-mid-2: #2663da;
+  --tb-low: #2562df;
+  --tb-bottom: #1941a5;
+  --tb-btn-hover: #53a3ff;
+  --tray-edge: #0c59b9;
+  --tray-hi: #18b5f2;
+  --tray-1: #1290e8;
+  --tray-2: #0d9ff1;
+  --tray-bottom: #095bc9;
+  --tray-border: #1042af;
+  --tray-glow: #18bbff;
+  --sm-head-1: #1868ce;
+  --sm-head-2: #0e60cb;
+  --sm-head-3: #2476dc;
+  --sm-head-4: #3482e3;
+  --sm-foot-1: #4282d6;
+  --sm-foot-2: #2374df;
+  --sm-foot-3: #0f61cb;
+  --sm-rule: #da884a;
 
   /* login */
   --login-bg: #4169d2;
   --login-band: #00309c;
+  --login-band-2: #1c43b4;
   --login-accent: #f28c28;
   --login-text: #ffffff;
+  --login-glow: rgba(255, 255, 255, 0.22);
+  --login-line: rgba(255, 255, 255, 0.85);
 
-  /* wallpaper (drawn, not a photo) */
+  /* wallpaper: Bliss photo (public/xp/bliss.jpg); dark theme dims it (Tentative) */
   --sky-1: #2b6fd8;
-  --sky-2: #9ac6f5;
-  --cloud: rgba(255, 255, 255, 0.85);
-  --hill-1: #6cb33e;
-  --hill-2: #2f7d1d;
-  --hill-back: #4f9a2c;
+  --wallpaper-dim: transparent;
   --icon-label-shadow: rgba(0, 0, 0, 0.8);
 
   /* shadows and overlays */
@@ -75,13 +140,18 @@
   --shade-40: rgba(0, 0, 0, 0.4);
   --shade-45: rgba(0, 0, 0, 0.45);
   --shade-50: rgba(0, 0, 0, 0.5);
+  --shade-20: rgba(0, 0, 0, 0.2);
+  --shade-70: rgba(0, 0, 0, 0.7);
   --light-15: rgba(255, 255, 255, 0.15);
+  --light-20: rgba(255, 255, 255, 0.2);
+  --light-35: rgba(255, 255, 255, 0.35);
   --light-60: rgba(255, 255, 255, 0.6);
   --login-tile: rgba(0, 30, 120, 0.35);
   --login-tile-hover: rgba(0, 30, 120, 0.6);
 
   /* type */
   --font-ui: Tahoma, "Segoe UI", Verdana, sans-serif;
+  --font-head: Tahoma, "Segoe UI", Verdana, sans-serif;
   --font-brand: "Trebuchet MS", Tahoma, sans-serif;
   --fs-xs: 10px;
   --fs-sm: 11px;
@@ -91,6 +161,7 @@
   --fs-2xl: 24px;
   --fs-login: 44px;
   --fs-login-sub: 24px;
+  --fs-menu-head: 19px;
 
   /* layout */
   --taskbar-h: 40px;
@@ -118,21 +189,22 @@
   --xp-pane-2: #222b4a;
   --xp-pane-box: #1e1e1e;
   --xp-pane-head: #33426e;
+  --xp-pane-head-start: #44558a;
+  --xp-pane-head-text: #c9d8ff;
+  --xp-pane-box-border: #3a4670;
   --xp-button-1: #3a3a3a;
   --xp-button-2: #2e2e2e;
+  --xp-button-3: #262626;
   --xp-button-border: #6a6a6a;
   --xp-menu-left: #1e1e1e;
   --xp-menu-right: #24304d;
+  --xp-menu-right-border: #3a4670;
+  --xp-menu-right-text: #c9d8ff;
 
-  --login-bg: #2c3f7a;
-  --login-band: #0a1a4d;
+  /* Login keeps the light palette in dark theme: the XP logo's black wordmark needs the lighter blue. */
 
   --sky-1: #0b1633;
-  --sky-2: #2a3c6b;
-  --cloud: rgba(200, 210, 240, 0.18);
-  --hill-1: #1f3d1a;
-  --hill-2: #0e2410;
-  --hill-back: #183015;
+  --wallpaper-dim: rgba(2, 8, 30, 0.55);
 }
 
 @media (prefers-reduced-motion: reduce) {

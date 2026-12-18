@@ -102,7 +102,7 @@ function syncTaskbar() {
       const active = w.classList.contains("active") && !w.classList.contains("hidden");
       b.setAttribute("aria-pressed", String(active));
       b.setAttribute("aria-label", w.dataset.label!);
-      const icon = $("svg", $(".win-titlebar", w)!)?.cloneNode(true);
+      const icon = $(".xp-icon, svg", $(".win-titlebar", w)!)?.cloneNode(true);
       if (icon) b.append(icon);
       const span = document.createElement("span");
       span.textContent = w.dataset.label!;
@@ -128,13 +128,15 @@ function setStart(open: boolean) {
 function setDesktopInert(inert: boolean) {
   $$("#desktop, .taskbar, #start-menu").forEach((el) => el.toggleAttribute("inert", inert));
 }
-function logIn(initial?: string) {
+// Focus moves into a window only when it was opened from the keyboard (T1 review note 9):
+// a mouse or touch open leaves focus where it was, so no focus ring is drawn around the content.
+function logIn(initial: string | undefined, keyboard: boolean) {
   const login = $("#login")!;
   login.classList.add("leaving");
   setTimeout(() => login.classList.add("hidden"), 400);
   sessionStorage.setItem("loggedIn", "1");
   setDesktopInert(false);
-  openWindow(initial && win(initial) ? initial : "about");
+  openWindow(initial && win(initial) ? initial : "about", keyboard);
 }
 function logOff() {
   setStart(false);
@@ -233,7 +235,7 @@ export function initDesktop() {
   // ?login=0 skips the login screen (used by scripts/shoot.mjs); a session that already logged in skips it too.
   if (params.get("login") === "0" || sessionStorage.getItem("loggedIn")) {
     $("#login")!.classList.add("hidden");
-    if (hash && win(hash)) openWindow(hash);
+    if (hash && win(hash)) openWindow(hash, false);
     else syncTaskbar();
   } else {
     // Until login, the desktop isn't reachable by keyboard or screen reader.
@@ -259,10 +261,10 @@ export function initDesktop() {
       // Desktop icons: select on click, open on double-click; keyboard (detail 0) and touch open at once.
       const pe = e as PointerEvent;
       $$(".desktop-icon[aria-pressed]").forEach((i) => i.setAttribute("aria-pressed", String(i === el)));
-      if (e.detail === 0 || pe.pointerType === "touch" || SMALL.matches) openWindow(el.dataset.icon);
+      if (e.detail === 0 || pe.pointerType === "touch" || SMALL.matches) openWindow(el.dataset.icon, e.detail === 0);
       return;
     }
-    if (el.dataset.open) { setStart(false); openWindow(el.dataset.open); }
+    if (el.dataset.open) { setStart(false); openWindow(el.dataset.open, e.detail === 0); }
     if (el.dataset.select) selectProject(el.dataset.select);
     if (el.dataset.openProject) toggleProject(el.dataset.openProject);
     if (el.dataset.copy) {
@@ -296,10 +298,10 @@ export function initDesktop() {
 
   document.addEventListener("dblclick", (e) => {
     const icon = (e.target as HTMLElement).closest<HTMLElement>("[data-icon]");
-    if (icon) openWindow(icon.dataset.icon!);
+    if (icon) openWindow(icon.dataset.icon!, false);
   });
 
-  $("#login-user")?.addEventListener("click", () => logIn(hash));
+  $("#login-user")?.addEventListener("click", (e) => logIn(hash, e.detail === 0));
   startBtn().addEventListener("click", () => setStart(startMenu().classList.contains("hidden")));
 
   document.addEventListener("keydown", (e) => {
@@ -320,7 +322,7 @@ export function initDesktop() {
 
   addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
-    if (id && win(id) && $("#login")!.classList.contains("hidden")) openWindow(id);
+    if (id && win(id) && $("#login")!.classList.contains("hidden")) openWindow(id, false);
   });
 
   setThemeLabel();
