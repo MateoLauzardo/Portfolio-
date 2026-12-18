@@ -1,35 +1,417 @@
 ---
 import Base from "../layouts/Base.astro";
-// Placeholder home page. The real design comes from docs/design-brief.md once references are in.
+import Window from "../components/Window.astro";
+import Icon from "../components/Icon.astro";
+import { profile, projects, experience, skills, certification, desktopItems } from "../data/profile";
+
+const skillCount = skills.reduce((n, g) => n + g.items.length, 0);
+const first = projects[0]!;
+const startLeft = [
+  { id: "about", label: "About Me", icon: "computer" },
+  { id: "projects", label: "My Projects", icon: "folder" },
+  { id: "resume", label: "Resume", icon: "document" },
+  { href: profile.contact.github.url, label: "GitHub", icon: "drive" },
+  { href: profile.contact.linkedin.url, label: "LinkedIn", icon: "people" },
+  { sep: true },
+  { id: "experience", label: "Experience", icon: "briefcase" },
+  { id: "skills", label: "Skills", icon: "gear" },
+  { id: "contact", label: "Contact", icon: "mail" },
+] as const;
 ---
 
-<Base title="Portfolio">
-  <section class="container hero">
-    <p class="eyebrow">Portfolio</p>
-    <h1>Design coming soon.</h1>
-    <p class="lede">This page is a placeholder until the design brief is approved.</p>
-  </section>
+<Base title={`${profile.name}: Portfolio`} description={`${profile.name}. ${profile.tagline}`}>
+  <noscript>
+    <style>
+      .login, .taskbar, .desktop-icons { display: none !important; }
+      body { overflow: auto; }
+      .desktop { position: static; padding: 12px; }
+      .xp-window, .xp-window.hidden {
+        display: flex !important; position: relative; left: 0; top: 0;
+        width: 100%; height: auto; margin-bottom: 16px;
+      }
+      .win-content { overflow: visible; }
+    </style>
+  </noscript>
+
+  <!-- Login screen (ref-01 live-1) -->
+  <div class="login" id="login" role="region" aria-label="Welcome">
+    <div class="login-band-top"></div>
+    <div class="login-middle">
+      <div class="wordmark" aria-hidden="true">
+        <span class="wm-name">{profile.name}</span>
+        <span class="wm-sub">portfolio</span>
+      </div>
+      <div class="login-divider"></div>
+      <div class="login-right">
+        <p>To begin, click your user name</p>
+        <button type="button" class="user-tile" id="login-user" aria-label={`Log in as ${profile.name}`}>
+          <span class="avatar" aria-hidden="true">{profile.initials}</span>
+          <span>
+            <span class="user-name">{profile.name}</span>
+            <span class="user-sub">{profile.loginSubtitle}</span>
+          </span>
+        </button>
+      </div>
+    </div>
+    <div class="login-band-bottom">
+      <button type="button" class="power-btn" data-action="shutdown">
+        <Icon name="power" size={30} /> Turn off computer
+      </button>
+      <p class="login-help">After you log on, open any icon on the desktop, or use the start menu.</p>
+    </div>
+  </div>
+
+  <div class="shutdown hidden" id="shutdown" role="region" aria-label="Turned off">
+    <p>It is now safe to close this tab.</p>
+    <p><button type="button" class="xp-button primary" data-action="power-on">Turn on</button></p>
+  </div>
+
+  <main class="desktop" id="desktop">
+    <h1 class="sr-only">{profile.name}: portfolio desktop</h1>
+    <ul class="desktop-icons" aria-label="Desktop">
+      {desktopItems.map((item) => (
+        <li>
+          {"href" in item ? (
+            <a class="desktop-icon" href={item.href} target="_blank" rel="noopener">
+              <Icon name={item.icon} />
+              <span class="icon-label">{item.label}</span>
+            </a>
+          ) : (
+            <button type="button" class="desktop-icon" data-icon={item.id} aria-pressed="false">
+              <Icon name={item.icon} />
+              <span class="icon-label">{item.label}</span>
+            </button>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    <!-- About (ref-01 live-2) -->
+    <Window id="about" title={`About ${profile.name}`} taskbarLabel={`About ${profile.name}`} icon="computer"
+      section="About" status={`About ${profile.name} • Updated ${profile.updated}`}
+      x={80} y={40} w={680} h={520} open>
+      <Fragment slot="pane">
+        <div class="pane-box">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><button type="button" class="pane-link" data-open="projects">Explore projects</button></li>
+            <li><button type="button" class="pane-link" data-open="resume">View résumé</button></li>
+            <li><button type="button" class="pane-link" data-open="contact">Contact {profile.name.split(" ")[0]}</button></li>
+          </ul>
+        </div>
+        <div class="pane-box">
+          <h3>Current</h3>
+          <div class="pane-text">{profile.current.map((c) => <p>{c}</p>)}</div>
+        </div>
+      </Fragment>
+      <div class="about-head">
+        <span class="avatar" aria-hidden="true">{profile.initials}</span>
+        <div>
+          <h3 class="about-name">{profile.name}</h3>
+          <p class="about-tagline">{profile.tagline}</p>
+        </div>
+      </div>
+      {profile.bio.map((p) => <p class="about-p">{p}</p>)}
+      <div class="about-actions">
+        <button type="button" class="xp-button primary" data-open="projects">Explore Projects</button>
+        <button type="button" class="xp-button" data-open="resume">View Résumé</button>
+        <button type="button" class="xp-button" data-open="contact">Contact</button>
+      </div>
+      <fieldset class="group-box">
+        <legend>Current information</legend>
+        <dl class="info-grid">
+          {profile.info.map((row) => (<><dt>{row.label}</dt><dd>{row.value}</dd></>))}
+        </dl>
+      </fieldset>
+    </Window>
+
+    <!-- My Projects (ref-01 live-3) -->
+    <Window id="projects" title="My Projects" icon="folder" section="My Projects" showGo
+      menus={["File", "Edit", "View", "Favorites", "Tools", "Help"]}
+      status={`${projects.length} objects`} x={175} y={30} w={1080} h={700}>
+      <Fragment slot="pane">
+        <div class="pane-box">
+          <h3>Project Details</h3>
+          {projects.map((p, i) => (
+            <div class="project-detail" data-detail={p.id} hidden={i !== 0}>
+              <Icon name="folder" size={64} />
+              <h4 class="detail-name">{p.name}</h4>
+              <p class="detail-metric">{p.metric}</p>
+              <p class="detail-summary">{p.summary}</p>
+              <p class="detail-dates">{p.dates}</p>
+            </div>
+          ))}
+        </div>
+        <div class="pane-box">
+          <h3>Actions</h3>
+          <ul>
+            <li><button type="button" class="pane-link" data-open-project={first.id} id="pane-open-project">Open project details</button></li>
+            <li><a class="pane-link" href={profile.contact.github.url} target="_blank" rel="noopener">View GitHub</a></li>
+          </ul>
+        </div>
+      </Fragment>
+      <ul class="project-list">
+        {projects.map((p, i) => (
+          <li class="project-row" data-project={p.id} aria-current={i === 0 ? "true" : undefined}>
+            <button type="button" class="project-select" data-select={p.id}>
+              <Icon name="folder" size={40} />
+              <span class="project-text">
+                <span class="project-name">{p.name}</span>
+                <span class="project-summary">{p.summary}</span>
+                <span class="project-tech">{p.tech.join(" • ")}</span>
+              </span>
+            </button>
+            <button type="button" class="project-open" data-open-project={p.id} aria-expanded="false"
+              aria-controls={`project-more-${p.id}`}>Open<span class="sr-only"> {p.name}</span></button>
+            <div class="project-more" id={`project-more-${p.id}`} hidden>
+              <p class="project-dates">{p.dates}</p>
+              <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Window>
+
+    <!-- Experience (ref-01 live-4) -->
+    <Window id="experience" title="Experience — My Documents" taskbarLabel="Experience" icon="briefcase"
+      section="Experience" status={`${experience.length} positions • Updated ${profile.updated}`}
+      x={160} y={80} w={680} h={520}>
+      <Fragment slot="pane">
+        <div class="pane-box">
+          <h3>File and Folder Tasks</h3>
+          <ul>
+            <li><button type="button" class="pane-link" data-open="resume">View résumé</button></li>
+            <li><a class="pane-link" href={profile.resumeUrl} download>Download PDF</a></li>
+            <li><button type="button" class="pane-link" data-open="contact">Contact me</button></li>
+          </ul>
+        </div>
+      </Fragment>
+      <ul class="exp-list">
+        {experience.map((job) => (
+          <li class="exp-row">
+            <Icon name="briefcase" size={36} />
+            <div class="exp-body">
+              <div class="exp-head">
+                <div>
+                  <h3 class="exp-role">{job.role}</h3>
+                  <p class="exp-org">{job.org}</p>
+                </div>
+                <p class="exp-when">{job.dates}<br />{job.place}</p>
+              </div>
+              <ul class="exp-bullets">{job.bullets.map((b) => <li>{b}</li>)}</ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Window>
+
+    <!-- Skills (ref-01 live-5) -->
+    <Window id="skills" title="Skills — Control Panel" taskbarLabel="Skills" icon="gear" section="Skills"
+      status={`${skillCount} skills • Updated ${profile.updated}`} x={200} y={100} w={640} h={480}>
+      <Fragment slot="pane">
+        <div class="pane-box">
+          <h3>See Also</h3>
+          <ul>
+            <li><button type="button" class="pane-link" data-open="projects">Projects</button></li>
+            <li><button type="button" class="pane-link" data-open="resume">Resume</button></li>
+          </ul>
+        </div>
+      </Fragment>
+      {skills.map((g) => (
+        <section class="skill-group">
+          <h3 class="skill-head">{g.group}</h3>
+          <ul class="chips">{g.items.map((s) => <li class="chip">{s}</li>)}</ul>
+        </section>
+      ))}
+      <section class="skill-group">
+        <h3 class="skill-head">Certification</h3>
+        <ul class="chips"><li class="chip">{certification}</li></ul>
+      </section>
+    </Window>
+
+    <!-- Contact (ref-01 live-6) -->
+    <Window id="contact" title="Contact — Address Book" taskbarLabel="Contact" icon="mail" section="Contact"
+      status="3 contact methods" x={240} y={120} w={640} h={420}>
+      <Fragment slot="pane">
+        <div class="pane-box">
+          <h3>Contact Tasks</h3>
+          <ul>
+            <li><a class="pane-link" href={`mailto:${profile.contact.email}`}>Send Email</a></li>
+            <li><button type="button" class="pane-link" data-copy={profile.contact.email}>Copy Email</button></li>
+            <li><a class="pane-link" href={profile.contact.linkedin.url} target="_blank" rel="noopener">Open LinkedIn</a></li>
+            <li><a class="pane-link" href={profile.contact.github.url} target="_blank" rel="noopener">Open GitHub</a></li>
+            <li><a class="pane-link" href={profile.resumeUrl} download>Download Résumé</a></li>
+          </ul>
+        </div>
+      </Fragment>
+      <fieldset class="group-box">
+        <legend>Internet</legend>
+        <dl class="contact-grid">
+          <dt>Email:</dt><dd><a href={`mailto:${profile.contact.email}`}>{profile.contact.email}</a></dd>
+          <dt>LinkedIn:</dt><dd><a href={profile.contact.linkedin.url} target="_blank" rel="noopener">{profile.contact.linkedin.label}</a></dd>
+          <dt>GitHub:</dt><dd><a href={profile.contact.github.url} target="_blank" rel="noopener">{profile.contact.github.label}</a></dd>
+        </dl>
+      </fieldset>
+    </Window>
+
+    <!-- Resume -->
+    <Window id="resume" title="Resume — Document Viewer" taskbarLabel="Resume" icon="document" section="Resume"
+      status="December_resume.pdf" x={300} y={24} w={760} h={760}>
+      <div class="resume-bar">
+        <a class="xp-button primary" href={profile.resumeUrl} download>Download PDF</a>
+        <a class="xp-button" href={profile.resumeUrl} target="_blank" rel="noopener">Open in new tab</a>
+      </div>
+      <iframe class="resume-frame" src={profile.resumeUrl} title={`${profile.name} résumé (PDF)`} loading="lazy"></iframe>
+    </Window>
+  </main>
+
+  <!-- Start menu (ref-01 live-7) -->
+  <div class="start-menu hidden" id="start-menu" role="menu" aria-label="Start menu">
+    <div class="sm-header"><span class="avatar" aria-hidden="true">{profile.initials}</span>{profile.name}</div>
+    <div class="sm-columns">
+      <ul class="sm-col sm-left" role="none">
+        {startLeft.map((item) =>
+          "sep" in item ? <li class="sm-sep" role="separator"></li> :
+          "href" in item ? (
+            <li role="none"><a class="sm-item" role="menuitem" href={item.href} target="_blank" rel="noopener"><Icon name={item.icon} size={30} />{item.label}</a></li>
+          ) : (
+            <li role="none"><button type="button" class="sm-item" role="menuitem" data-open={item.id}><Icon name={item.icon} size={30} />{item.label}</button></li>
+          )
+        )}
+      </ul>
+      <ul class="sm-col sm-right" role="none">
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="about"><Icon name="computer" size={22} />My Computer</button></li>
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="projects"><Icon name="folder" size={22} />My Projects</button></li>
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="experience"><Icon name="briefcase" size={22} />My Documents</button></li>
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-open="skills"><Icon name="gear" size={22} />Control Panel</button></li>
+        <li class="sm-sep" role="separator"></li>
+        <li role="none"><button type="button" class="sm-item" role="menuitem" data-action="theme"><Icon name="theme" size={22} /><span data-theme-label>Dark theme</span></button></li>
+      </ul>
+    </div>
+    <div class="sm-footer">
+      <button type="button" role="menuitem" data-action="logoff"><Icon name="logoff" size={24} /> Log Off</button>
+      <button type="button" role="menuitem" data-action="shutdown"><Icon name="power" size={24} /> Turn Off Computer</button>
+    </div>
+  </div>
+
+  <!-- Taskbar -->
+  <footer class="taskbar">
+    <button type="button" class="start-btn" id="start-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="start-menu">
+      <Icon name="start" size={24} /><span class="start-label">start</span><span class="sr-only"> menu</span>
+    </button>
+    <ul class="taskbar-windows" id="taskbar-windows" aria-label="Open windows"></ul>
+    <div class="tray">
+      <button type="button" class="tray-btn" data-action="theme" aria-label="Switch light or dark theme"><Icon name="theme" size={16} /></button>
+      <Icon name="volume" size={16} />
+      <Icon name="network" size={16} />
+      <time class="clock" id="clock"></time>
+    </div>
+  </footer>
 </Base>
 
+<script>
+  import { initDesktop } from "../scripts/desktop";
+  initDesktop();
+</script>
+
 <style>
-  .hero { padding-block: var(--space-7); }
-  .eyebrow {
-    margin: 0 0 var(--space-3);
-    color: var(--color-text-muted);
-    font-size: var(--text-sm);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+  .about-head { display: flex; gap: 14px; align-items: center; margin-bottom: 12px; }
+  .about-name { margin: 0; font-size: var(--fs-2xl); font-weight: normal; }
+  .about-tagline { margin: 4px 0 0; color: var(--xp-muted); font-size: var(--fs-lg); font-style: italic; }
+  .about-p { margin: 0 0 10px; font-size: var(--fs-md); line-height: 1.6; }
+  .about-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 14px 0 6px; }
+
+  .project-list, .exp-list { margin: 0; padding: 0; list-style: none; }
+  .project-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    margin-bottom: 4px;
+    border: 1px solid transparent;
+    border-bottom-color: var(--xp-group-border);
   }
-  h1 {
+  .project-row[aria-current="true"] { border-color: var(--xp-select-border); background: var(--xp-select); }
+  .project-select {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 12px;
+    border: 0;
+    background: none;
+    text-align: left;
+    cursor: pointer;
+  }
+  .project-text { display: grid; gap: 3px; }
+  .project-name { font-size: var(--fs-xl); font-weight: bold; }
+  .project-summary { font-size: var(--fs-md); }
+  .project-tech { color: var(--xp-muted); font-size: var(--fs-md); }
+  .project-open {
+    margin-right: 12px;
+    border: 0;
+    background: none;
+    color: var(--xp-link);
+    font-size: var(--fs-md);
+    cursor: pointer;
+  }
+  .project-open:hover { text-decoration: underline; }
+  .project-more { grid-column: 1 / -1; padding: 0 16px 12px 66px; font-size: var(--fs-md); line-height: 1.55; }
+  .project-more ul { margin: 0; padding-left: 18px; }
+  .project-dates { margin: 0 0 6px; color: var(--xp-muted); }
+
+  .project-detail { padding: 10px; }
+  .detail-name { margin: 6px 0; color: var(--xp-link); font-size: var(--fs-xl); }
+  .detail-metric { margin: 0 0 8px; color: var(--xp-link); font-size: var(--fs-lg); font-weight: bold; }
+  .detail-summary, .detail-dates { margin: 0 0 6px; color: var(--xp-content-text); font-size: var(--fs-sm); line-height: 1.5; }
+  .detail-dates { color: var(--xp-muted); }
+
+  .exp-row {
+    display: flex;
+    gap: 12px;
+    padding: 12px 6px;
+    border-bottom: 1px solid var(--xp-group-border);
+  }
+  .exp-body { flex: 1; min-width: 0; }
+  .exp-head { display: flex; justify-content: space-between; gap: 12px; }
+  .exp-role { margin: 0; font-size: var(--fs-lg); }
+  .exp-org { margin: 2px 0 0; font-weight: bold; color: var(--xp-muted); }
+  .exp-when { margin: 0; color: var(--xp-muted); text-align: right; white-space: nowrap; }
+  .exp-bullets { margin: 8px 0 0; padding-left: 18px; font-size: var(--fs-sm); line-height: 1.55; }
+
+  .skill-group { margin-bottom: 18px; }
+  .skill-head {
+    margin: 0 0 8px;
+    padding-bottom: 3px;
+    color: var(--xp-link);
+    font-size: var(--fs-md);
+    border-bottom: 1px dotted var(--xp-border);
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chip {
+    padding: 3px 9px;
+    border: 1px solid var(--xp-button-border);
+    border-radius: var(--radius-btn);
+    background: linear-gradient(180deg, var(--xp-button-1), var(--xp-button-2));
+    color: var(--xp-face-text);
+  }
+
+  .contact-grid { display: grid; grid-template-columns: max-content 1fr; margin: 0; }
+  .contact-grid dt, .contact-grid dd {
     margin: 0;
-    font-family: var(--font-display);
-    font-size: var(--text-2xl);
-    line-height: 1.05;
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--xp-group-border);
   }
-  .lede {
-    max-width: 40ch;
-    margin-top: var(--space-4);
-    color: var(--color-text-muted);
-    font-size: var(--text-lg);
+  .contact-grid dt { font-weight: bold; color: var(--xp-muted); }
+  .contact-grid dd a { font-size: var(--fs-lg); font-weight: bold; text-decoration: none; overflow-wrap: break-word; }
+
+  .resume-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .resume-frame { width: 100%; height: calc(100% - 50px); min-height: 360px; border: 1px solid var(--xp-border); background: var(--xp-content); }
+
+  @media (max-width: 700px) {
+    .about-actions { flex-direction: column; }
+    .about-actions .xp-button { width: 100%; }
+    .exp-head { flex-direction: column; }
+    .exp-when { text-align: left; white-space: normal; }
+    .project-more { padding-left: 16px; }
+    .project-select { padding: 10px 6px; }
   }
 </style>

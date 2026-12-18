@@ -1,52 +1,138 @@
 /*
-  Design tokens: the only place colours, fonts, sizes and spacing are defined.
-  Components use var(--token), never raw hex values or pixel font sizes.
-  PLACEHOLDER values (Tentative): design-research replaces them from docs/STYLE_GUIDE.md
-  once the owner's references are in references/.
+  Design tokens: the only place colours, fonts and sizes are defined (docs/STYLE_GUIDE.md).
+  Look from ref-01 (XP-style desktop). Light = classic; dark = night wallpaper, dark content panes.
 */
 :root {
   color-scheme: light;
-  --color-bg: #ffffff;
-  --color-surface: #f4f4f5;
-  --color-text: #18181b;
-  --color-text-muted: #52525b;
-  --color-border: #e4e4e7;
-  --color-accent: #2563eb;
-  --color-accent-contrast: #ffffff;
 
-  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: var(--font-body);
-  --font-mono: ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* window surfaces */
+  --xp-face: #ece9d8;
+  --xp-face-text: #000000;
+  --xp-content: #ffffff;
+  --xp-content-text: #000000;
+  --xp-muted: #555555;
+  --xp-link: #0033a0;
+  --xp-border: #919b9c;
+  --xp-select: #e3efff;
+  --xp-select-border: #316ac5;
+  --xp-group-border: #d0d0bf;
 
-  --text-sm: 0.875rem;
-  --text-base: 1rem;
-  --text-lg: 1.25rem;
-  --text-xl: 2rem;
-  --text-2xl: clamp(2.5rem, 6vw, 4.5rem);
+  /* title bar */
+  --xp-title-1: #0058ee;
+  --xp-title-2: #2574e0;
+  --xp-title-3: #0050d8;
+  --xp-title-inactive: #7a96df;
+  --xp-title-text: #ffffff;
+  --xp-close-1: #e2683c;
+  --xp-close-2: #c33b13;
 
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 1rem;
-  --space-4: 1.5rem;
-  --space-5: 2.5rem;
-  --space-6: 4rem;
-  --space-7: 6rem;
+  /* task pane */
+  --xp-pane-1: #7ba2e7;
+  --xp-pane-2: #6375d6;
+  --xp-pane-box: #ffffff;
+  --xp-pane-head: #c6d3f7;
 
-  --radius: 0.5rem;
-  --max-width: 72rem;
+  /* buttons */
+  --xp-primary-1: #2574e0;
+  --xp-primary-2: #0b57d0;
+  --xp-primary-text: #ffffff;
+  --xp-button-1: #fefefe;
+  --xp-button-2: #e3e0cf;
+  --xp-button-border: #8e8f8f;
+  --xp-focus: #e68b2c;
+
+  /* taskbar and start */
+  --xp-taskbar-1: #3168d5;
+  --xp-taskbar-2: #1941a5;
+  --xp-taskbar-btn: #3c81f3;
+  --xp-taskbar-btn-active: #1e52b7;
+  --xp-start-1: #3c9a3c;
+  --xp-start-2: #2a7d2a;
+  --xp-tray: #0f8ae8;
+  --xp-tray-border: #0b5fc0;
+  --xp-menu-left: #ffffff;
+  --xp-menu-right: #d3e5fa;
+  --xp-menu-hover: #316ac5;
+
+  /* login */
+  --login-bg: #4169d2;
+  --login-band: #00309c;
+  --login-accent: #f28c28;
+  --login-text: #ffffff;
+
+  /* wallpaper (drawn, not a photo) */
+  --sky-1: #2b6fd8;
+  --sky-2: #9ac6f5;
+  --cloud: rgba(255, 255, 255, 0.85);
+  --hill-1: #6cb33e;
+  --hill-2: #2f7d1d;
+  --hill-back: #4f9a2c;
+  --icon-label-shadow: rgba(0, 0, 0, 0.8);
+
+  /* shadows and overlays */
+  --shade-30: rgba(0, 0, 0, 0.3);
+  --shade-35: rgba(0, 0, 0, 0.35);
+  --shade-40: rgba(0, 0, 0, 0.4);
+  --shade-45: rgba(0, 0, 0, 0.45);
+  --shade-50: rgba(0, 0, 0, 0.5);
+  --light-15: rgba(255, 255, 255, 0.15);
+  --light-60: rgba(255, 255, 255, 0.6);
+  --login-tile: rgba(0, 30, 120, 0.35);
+  --login-tile-hover: rgba(0, 30, 120, 0.6);
+
+  /* type */
+  --font-ui: Tahoma, "Segoe UI", Verdana, sans-serif;
+  --font-brand: "Trebuchet MS", Tahoma, sans-serif;
+  --fs-xs: 10px;
+  --fs-sm: 11px;
+  --fs-md: 12px;
+  --fs-lg: 13px;
+  --fs-xl: 17px;
+  --fs-2xl: 24px;
+  --fs-login: 44px;
+  --fs-login-sub: 24px;
+
+  /* layout */
+  --taskbar-h: 40px;
+  --title-h: 30px;
+  --pane-w: 230px;
+  --radius-title: 8px;
+  --radius-btn: 3px;
+  --duration: 180ms;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --duration: 200ms;
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0b0b0d;
-  --color-surface: #18181b;
-  --color-text: #f4f4f5;
-  --color-text-muted: #a1a1aa;
-  --color-border: #27272a;
-  --color-accent: #60a5fa;
-  --color-accent-contrast: #0b0b0d;
+  --xp-face: #2b2b2b;
+  --xp-face-text: #e8e8e8;
+  --xp-content: #1e1e1e;
+  --xp-content-text: #e8e8e8;
+  --xp-muted: #a8a8a8;
+  --xp-link: #8fb4ff;
+  --xp-border: #555555;
+  --xp-select: #263552;
+  --xp-select-border: #5d8ce0;
+  --xp-group-border: #444444;
+  --xp-pane-1: #2d3a63;
+  --xp-pane-2: #222b4a;
+  --xp-pane-box: #1e1e1e;
+  --xp-pane-head: #33426e;
+  --xp-button-1: #3a3a3a;
+  --xp-button-2: #2e2e2e;
+  --xp-button-border: #6a6a6a;
+  --xp-menu-left: #1e1e1e;
+  --xp-menu-right: #24304d;
+
+  --login-bg: #2c3f7a;
+  --login-band: #0a1a4d;
+
+  --sky-1: #0b1633;
+  --sky-2: #2a3c6b;
+  --cloud: rgba(200, 210, 240, 0.18);
+  --hill-1: #1f3d1a;
+  --hill-2: #0e2410;
+  --hill-back: #183015;
 }
 
 @media (prefers-reduced-motion: reduce) {

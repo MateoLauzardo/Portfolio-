@@ -1,6 +1,5 @@
 ---
 import "../styles/global.css";
-import ThemeToggle from "../components/ThemeToggle.astro";
 
 interface Props {
   title: string;
@@ -18,7 +17,7 @@ const { title, description = "Portfolio" } = Astro.props;
     <title>{title}</title>
     <script is:inline>
       // Set the theme before first paint so there is no flash.
-      // localStorage key "theme" ("light" | "dark"); tooling/shoot.mjs relies on it.
+      // localStorage key "theme" ("light" | "dark"); scripts/shoot.mjs relies on it.
       (() => {
         const saved = localStorage.getItem("theme");
         const theme = saved ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
@@ -27,19 +26,6 @@ const { title, description = "Portfolio" } = Astro.props;
     </script>
   </head>
   <body>
-    <header class="container site-header">
-      <ThemeToggle />
-    </header>
-    <main>
-      <slot />
-    </main>
+    <slot />
   </body>
 </html>
-
-<style>
-  .site-header {
-    display: flex;
-    justify-content: flex-end;
-    padding-block: var(--space-3);
-  }
-</style>
