@@ -132,6 +132,7 @@
   /* wallpaper: Bliss photo (public/xp/bliss.jpg); dark theme dims it (Tentative) */
   --sky-1: #2b6fd8;
   --wallpaper-dim: transparent;
+  --standby-black: #000000;
   --icon-label-shadow: rgba(0, 0, 0, 0.8);
 
   /* shadows and overlays */

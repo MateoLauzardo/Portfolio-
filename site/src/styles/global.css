@@ -40,8 +40,8 @@ a { color: var(--xp-link); }
   left: 8px;
   display: grid;
   grid-auto-flow: column;
-  grid-template-rows: repeat(auto-fill, 90px);
-  gap: 4px 8px;
+  grid-template-rows: repeat(auto-fill, 86px);
+  gap: 2px 8px;
   height: calc(100% - 24px);
   margin: 0;
   padding: 0;
@@ -615,7 +615,7 @@ a { color: var(--xp-link); }
   cursor: pointer;
 }
 .power-btn:hover .xp-icon { filter: brightness(1.15); }
-.login-help { margin: 0; max-width: 360px; font-size: var(--fs-md); line-height: 1.5; text-align: right; }
+.login-help { margin: 0; max-width: 360px; font-size: var(--fs-md); line-height: 1.5; text-align: right; text-wrap: balance; }
 
 .shutdown {
   position: fixed;
@@ -629,6 +629,136 @@ a { color: var(--xp-link); }
   text-align: center;
   font-size: var(--fs-xl);
 }
+
+/* ---------- photo avatars ---------- */
+img.avatar { object-fit: cover; padding: 0; background: var(--xp-content); }
+
+/* ---------- live toolbar buttons (Projects, Hobbies) ---------- */
+.tool-btn {
+  padding: 2px 6px 2px 2px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-btn);
+  background: none;
+  color: var(--xp-face-text);
+  cursor: pointer;
+}
+.tool-btn:hover:not(:disabled) { border-color: var(--xp-group-border); background: var(--xp-content); }
+.tool-btn:disabled { opacity: 0.5; cursor: default; }
+
+.tray-btn.is-muted { opacity: 0.45; }
+
+/* ---------- resize grip ---------- */
+.grip[data-resize] { cursor: nwse-resize; touch-action: none; }
+.xp-window.maximized .grip[data-resize] { cursor: default; }
+
+/* ---------- dialogs: Turn off computer, Run, Stand By ---------- */
+.xp-overlay {
+  position: fixed;
+  z-index: 2500;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: var(--shade-30);
+}
+.xp-overlay-clear { background: transparent; }
+/* the desktop turns grey behind the Turn off computer dialog (ref-01) */
+body.dimmed .desktop,
+body.dimmed .taskbar,
+body.dimmed .login { filter: grayscale(1); transition: filter 600ms var(--ease); }
+
+.tod {
+  width: min(420px, 100%);
+  overflow: hidden;
+  color: var(--login-text);
+  border: 1px solid var(--login-band);
+  box-shadow: 4px 6px 18px var(--shade-50);
+  animation: win-open var(--duration) var(--ease);
+}
+.tod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--login-band);
+}
+.tod-head h2 {
+  margin: 0;
+  font-family: var(--font-brand);
+  font-size: var(--fs-2xl);
+  font-style: italic;
+  font-weight: bold;
+  text-shadow: 1px 1px 1px var(--shade-50);
+}
+.tod-head img { width: 40px; height: auto; }
+.tod-body {
+  display: flex;
+  justify-content: space-around;
+  gap: 8px;
+  padding: 36px 16px 46px;
+  background: linear-gradient(180deg, var(--login-bg) 0%, var(--login-band-2) 100%);
+  box-shadow: inset 0 1px 0 var(--light-35);
+}
+.tod-btn {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 6px;
+  border: 0;
+  border-radius: var(--radius-btn);
+  background: none;
+  color: var(--login-text);
+  font-size: var(--fs-md);
+  font-weight: bold;
+  text-shadow: 1px 1px 1px var(--shade-50);
+  cursor: pointer;
+}
+.tod-btn:hover .xp-icon { filter: brightness(1.15) drop-shadow(0 0 4px var(--light-60)); }
+.tod-btn:hover span { text-decoration: underline; }
+.tod-foot {
+  display: flex;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  background: var(--login-band);
+}
+.tod-cancel { min-height: 26px; min-width: 76px; font-size: var(--fs-sm); }
+
+.standby {
+  position: fixed;
+  z-index: 3500;
+  inset: 0;
+  border: 0;
+  background: var(--standby-black);
+  cursor: pointer;
+}
+.standby:focus-visible { outline: 0; }
+
+.run {
+  width: min(420px, 100%);
+  background: var(--xp-face);
+  border: 3px solid var(--xp-frame);
+  border-color: var(--xp-frame) var(--xp-frame-dark) var(--xp-frame-dark) var(--xp-frame-light);
+  border-top: 0;
+  border-radius: var(--radius-title) var(--radius-title) 0 0;
+  box-shadow: 0 0 0 1px var(--xp-frame-dark), 4px 6px 18px var(--shade-50);
+  animation: win-open var(--duration) var(--ease);
+}
+.run-body { padding: 14px 12px 12px; color: var(--xp-face-text); }
+.run-intro { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+.run-intro p { margin: 0; line-height: 1.45; }
+.run-field { display: flex; align-items: center; gap: 8px; }
+.run-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 5px;
+  border: 1px solid var(--xp-select-border);
+  background: var(--xp-content);
+  color: var(--xp-content-text);
+  font: inherit;
+}
+.run-error { min-height: 1.4em; margin: 6px 0 0; color: var(--xp-face-text); font-weight: bold; }
+.run-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.run-actions .xp-button { min-height: 26px; min-width: 76px; font-size: var(--fs-sm); }
 
 /* ---------- phone and small tablets ---------- */
 @media (max-width: 700px) {
