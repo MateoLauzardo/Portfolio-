@@ -181,6 +181,7 @@ const startLeft = [
           <dl class="proj-facts">
             <dt>Dates</dt><dd>{p.dates}</dd>
             <dt>Tech stack</dt><dd>{p.tech.join(" • ")}</dd>
+            {p.url && (<><dt>Source</dt><dd><a href={p.url} target="_blank" rel="noopener">View on GitHub<span class="sr-only"> (opens in a new tab)</span></a></dd></>)}
           </dl>
         </article>
       ))}
