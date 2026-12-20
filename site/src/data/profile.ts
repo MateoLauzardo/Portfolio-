@@ -9,13 +9,8 @@ export const profile = {
   photo: asset("me/face.jpg"),
   userFolder: "MateoLauzardo",
   loginSubtitle: "Software Engineer • FIU",
-  tagline: "Computer Science at FIU. Software Engineer at FIU – TTA.",
+  tagline: "CS @ FIU | Prev SWE @ Dakota | Break Through Tech PM | 2x CodePath TF | INIT Build Committee | ColorStack Member",
   updated: "December 2026",
-  // Shown in About. Each sentence restates résumé facts only.
-  bio: [
-    "I'm studying Computer Science at Florida International University and working as a Software Engineer at FIU – TTA.",
-    "At Dakota Matting I built an AI estimating tool with Python, FastAPI and Claude that cut estimate creation from hours to 60 seconds across 100+ estimates a day. As a CodePath Tech Fellow, I mentored 1,000+ students.",
-  ],
   current: [
     "FIU Computer Science",
     "Software Engineer at FIU – TTA",
