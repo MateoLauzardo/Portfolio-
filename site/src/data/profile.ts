@@ -11,11 +11,6 @@ export const profile = {
   loginSubtitle: "Software Engineer • FIU",
   tagline: "CS @ FIU | Prev SWE @ Dakota | Break Through Tech PM | 2x CodePath TF | INIT Build Committee | ColorStack Member",
   updated: "December 2026",
-  // Shown in About: who the owner is, from their own words (hobbies, chat 2026-12-18/20) and résumé.
-  bio: [
-    "I'm a Computer Science student at FIU who loves building things, from a VS Code extension that hides comment clutter to a Minecraft bot that mines for me. Helping other people learn is a big part of who I am: I've mentored students through CodePath and FIU's internship programs.",
-    "Outside of code, I've been video editing for 7 years, including professional work for artists like Yeat, and I've won editing competitions. I play guitar and violin, take part in rock climbing events and go hiking with my crew. To wind down I'm usually playing Dark Souls, World of Warcraft or Minecraft, or reading One Piece, The Climber or Black Clover. My favourite movie is Whiplash.",
-  ],
   current: [
     "FIU Computer Science",
     "Software Engineer at FIU – TTA",
