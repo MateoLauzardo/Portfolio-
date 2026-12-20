@@ -9,12 +9,12 @@ export const profile = {
   photo: asset("me/face.jpg"),
   userFolder: "MateoLauzardo",
   loginSubtitle: "Software Engineer • FIU",
-  tagline: "Computer Science at FIU. Software Engineer at FIU – TTA.",
+  tagline: "CS @ FIU | Prev SWE @ Dakota | Break Through Tech PM | 2x CodePath TF | INIT Build Committee | ColorStack Member",
   updated: "December 2026",
-  // Shown in About. Each sentence restates résumé facts only.
+  // Shown in About: who the owner is, from their own words (hobbies, chat 2026-12-18/20) and résumé.
   bio: [
-    "I'm studying Computer Science at Florida International University and working as a Software Engineer at FIU – TTA.",
-    "At Dakota Matting I built an AI estimating tool with Python, FastAPI and Claude that cut estimate creation from hours to 60 seconds across 100+ estimates a day. As a CodePath Tech Fellow, I mentored 1,000+ students.",
+    "I'm a Computer Science student at FIU who loves building things, from a VS Code extension that hides comment clutter to a Minecraft bot that mines for me. Helping other people learn is a big part of who I am: I've mentored students through CodePath and FIU's internship programs.",
+    "Outside of code, I've been video editing for 7 years, including professional work for artists like Yeat, and I've won editing competitions. I play guitar and violin, take part in rock climbing events and go hiking with my crew. To wind down I'm usually playing Dark Souls, World of Warcraft or Minecraft, or reading One Piece, The Climber or Black Clover. My favourite movie is Whiplash.",
   ],
   current: [
     "FIU Computer Science",
